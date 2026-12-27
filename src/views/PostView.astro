@@ -4,7 +4,9 @@ import Cover from '../components/Cover.astro';
 import PostCard from '../components/PostCard.astro';
 import Base from '../layouts/Base.astro';
 import { formatDate, otherLang, paths, strings } from '../lib/i18n';
+import { article } from '../lib/structured-data';
 import {
+  coverImage,
   getPosts,
   getTranslation,
   langOf,
@@ -37,6 +39,9 @@ const { title, description, category, date } = post.data;
   section="blog"
   published={date}
   noindex={post.data.draft}
+  image={{ src: coverImage(post), width: 1200, height: 675 }}
+  markdown
+  data={article(post)}
 >
   <article>
     <header class="page-head post-head">

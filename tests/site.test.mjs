@@ -99,6 +99,62 @@ test('the sitemap lists the canonical address of every indexed page', drafts, ()
   assert.deepEqual(listed.sort(), canonical.sort());
 });
 
+test('every page has its own title and description, and a preview picture that exists', drafts, () => {
+  const seen = new Set();
+  for (const page of pages) {
+    const html = read(page);
+    const image = html.match(/property="og:image" content="https:\/\/mvppoa\.github\.io([^"]*)"/)[1];
+    assert.ok(existsSync(join(dist, image)), `${page} shows ${image}`);
+    if (html.includes('name="robots" content="noindex"')) continue;
+    for (const [, text] of [html.match(/<title>([^<]*)</), html.match(/name="description" content="([^"]*)"/)]) {
+      assert.ok(text && !seen.has(text), `${page} repeats "${text}"`);
+      seen.add(text);
+    }
+  }
+});
+
+test('the structured data describes the site, the person and each post', () => {
+  const data = (page) => JSON.parse(read(page).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const page of ['index.html', 'pt/index.html']) assert.equal(data(page)['@type'], 'WebSite', page);
+  for (const page of ['resume/index.html', 'pt/curriculo/index.html']) {
+    assert.equal(data(page)['@type'], 'ProfilePage', page);
+    assert.equal(data(page).mainEntity.name, 'Marcelo Fachinelli', page);
+  }
+  const post = data(dockerPost);
+  assert.equal(post['@type'], 'BlogPosting');
+  assert.equal(post.url, `https://mvppoa.github.io/${dockerPost}`);
+  assert.ok(existsSync(join(dist, new URL(post.image).pathname)));
+});
+
+test('the icons listed in the manifest exist', () => {
+  for (const { src } of JSON.parse(read('site.webmanifest')).icons) assert.ok(existsSync(join(dist, src)), src);
+});
+
+test('agents get a Markdown version of the resume and of every post, with the same content', () => {
+  let found = 0;
+  for (const page of pages) {
+    const html = read(page);
+    const file = html.match(/type="text\/markdown" href="\/([^"]*)"/)?.[1];
+    if (!file) continue;
+    found++;
+    const text = read(file);
+    assert.match(text, /^# .+\n\n> .+\n/, file);
+    assert.ok(text.includes(html.match(/rel="canonical" href="([^"]*)"/)[1]), `${file} has no link to its page`);
+    if (file.startsWith('resume/') || file.startsWith('pt/curriculo/')) assert.equal(text.match(/^### /gm).length, 8, file);
+  }
+  assert.equal(found, pages.filter((page) => /curriculo|resume|blog\/[^/]+\/|docker/.test(page)).length);
+});
+
+test('the index for agents links only to things that exist', () => {
+  for (const file of ['llms.txt', 'pt/llms.txt']) {
+    const text = read(file);
+    assert.match(text, /^# Marcelo Fachinelli\n\n> /, file);
+    const inside = [...text.matchAll(/\]\(https:\/\/mvppoa\.github\.io\/([^)]*)\)/g)].map(([, target]) => target);
+    assert.ok(inside.some((target) => target.endsWith('.md')), file);
+    for (const target of inside) assert.ok(existsSync(join(dist, target)), `${file} links to ${target}`);
+  }
+});
+
 test('no draft is published', drafts, () => {
   const files = globSync('src/content/blog/*/*.md').filter((file) =>
     /^draft: true$/m.test(readFileSync(file, 'utf8').split(/^---$/m)[1]),

@@ -30,13 +30,15 @@ export const formatDate = (date: Date, lang: Lang) =>
   });
 
 const en = {
+  /** Follows the name in the title of the home page. */
+  tagline: 'Software engineer who ships with AI',
   siteDescription:
     'Marcelo Fachinelli is a software engineer who ships with AI. Projects, a resume and a weekly blog in English and Portuguese.',
   skip: 'Skip to content',
   menu: 'Main menu',
   switchTo: 'Português',
   nav: { blog: 'Blog', projects: 'Projects', resume: 'Resume' },
-  footer: { feed: 'RSS feed', about: 'About (in Portuguese)' },
+  footer: { feed: 'RSS feed', agents: 'For AI agents', about: 'About (in Portuguese)' },
   home: {
     rail: 'More on this site',
     blogEmpty: 'The first post is coming soon',
@@ -51,6 +53,11 @@ const en = {
   },
   blog: {
     title: 'Blog',
+    seo: {
+      title: 'Blog about building software with AI',
+      description:
+        'A weekly blog by Marcelo Fachinelli about building software with AI: what I am building, how I build it, and what I learn along the way.',
+    },
     lead: 'What I am building, how I build it, and what I learn along the way.',
     empty: 'The first post in English is on its way.',
     emptyLink: 'Read the older posts in Portuguese',
@@ -62,11 +69,21 @@ const en = {
   },
   projects: {
     title: 'Projects',
+    seo: {
+      title: 'Software projects',
+      description:
+        'Software projects by Marcelo Fachinelli, a software engineer who ships with AI, and what each one teaches me.',
+    },
     lead: 'Things I build, and what each one teaches me.',
     soon: 'The first project is on its way.',
   },
   resume: {
     title: 'Resume',
+    seo: {
+      title: 'Senior software engineer resume',
+      description:
+        'Resume of Marcelo Fachinelli, a senior software engineer in England: Java, Spring, Kafka, AWS, low-latency systems and AI agents. In production since 2006.',
+    },
     pdf: '/marcelo-fachinelli-resume.pdf',
     download: 'Download the PDF',
     about: 'Summary',
@@ -82,13 +99,14 @@ const en = {
 };
 
 const pt: typeof en = {
+  tagline: 'Engenheiro de software que entrega com IA',
   siteDescription:
     'Marcelo Fachinelli é engenheiro de software e entrega com IA. Projetos, currículo e um blog semanal em português e inglês.',
   skip: 'Pular para o conteúdo',
   menu: 'Menu principal',
   switchTo: 'English',
   nav: { blog: 'Blog', projects: 'Projetos', resume: 'Currículo' },
-  footer: { feed: 'Feed RSS', about: 'Sobre' },
+  footer: { feed: 'Feed RSS', agents: 'Para agentes de IA', about: 'Sobre' },
   home: {
     rail: 'Mais neste site',
     blogEmpty: 'O primeiro post chega em breve',
@@ -103,6 +121,11 @@ const pt: typeof en = {
   },
   blog: {
     title: 'Blog',
+    seo: {
+      title: 'Blog sobre criar software com IA',
+      description:
+        'Blog semanal de Marcelo Fachinelli sobre criar software com IA: o que estou construindo, como construo e o que aprendo no caminho.',
+    },
     lead: 'O que estou construindo, como construo e o que aprendo no caminho.',
     empty: 'O primeiro post está a caminho.',
     emptyLink: 'Ler os posts em inglês',
@@ -114,11 +137,21 @@ const pt: typeof en = {
   },
   projects: {
     title: 'Projetos',
+    seo: {
+      title: 'Projetos de software',
+      description:
+        'Projetos de software de Marcelo Fachinelli, engenheiro de software que entrega com IA, e o que cada um me ensina.',
+    },
     lead: 'O que eu construo e o que cada projeto me ensina.',
     soon: 'O primeiro projeto está a caminho.',
   },
   resume: {
     title: 'Currículo',
+    seo: {
+      title: 'Currículo de engenheiro de software sênior',
+      description:
+        'Currículo de Marcelo Fachinelli, engenheiro de software sênior na Inglaterra: Java, Spring, Kafka, AWS, baixa latência e agentes de IA. Desde 2006.',
+    },
     pdf: '/marcelo-fachinelli-curriculo.pdf',
     download: 'Baixar o PDF',
     about: 'Resumo',

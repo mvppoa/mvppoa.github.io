@@ -12,7 +12,9 @@
     "check": "astro check",
     "resume-pdf": "astro build && node scripts/resume-pdf.mjs",
     "test": "node --test tests/*.test.mjs",
-    "scene-stills": "astro build && node scripts/scene-stills.mjs"
+    "scene-stills": "astro build && node scripts/scene-stills.mjs",
+    "icons": "node scripts/icons.mjs",
+    "share-images": "astro build && node scripts/share-images.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -21,6 +23,7 @@
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.1",
     "astro": "^7.5.3",
+    "sharp": "^0.35.6",
     "three": "^0.187.0"
   },
   "devDependencies": {
