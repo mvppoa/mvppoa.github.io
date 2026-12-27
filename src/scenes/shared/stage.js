@@ -40,7 +40,7 @@ export function createStage({ canvas, lite, shots, enter, leave, room = '#8a8fa0
 
   // enter is where the camera comes from (s = -1), leave where it goes after the last chapter
   const path = [enter ?? shots[0], ...shots, leave ?? shots.at(-1)];
-  const eye = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), edge = V(0, 0, 0), sway = { x: 0, y: 0 }, ray = new THREE.Raycaster();
+  const eye = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), edge = V(0, 0, 0), sway = { x: 0, y: 0, cover: [] }, ray = new THREE.Raycaster();
   let W = 1, H = 1, aspect = 1, dpr = 1;
   return {
     renderer, scene, camera, sun, lamp, sway, aim,
@@ -49,12 +49,14 @@ export function createStage({ canvas, lite, shots, enter, leave, room = '#8a8fa0
       const i = Math.min(shots.length - 1, Math.max(-1, Math.floor(s))), a = path[i + 1], b = path[i + 2], k = i === shots.length - 1 ? S(0, 0.34, s - i) : clamp(ease(i, s - i)); // off to the exit first, then hold still while it opens
       eye.lerpVectors(a.from, b.from, k); aim.lerpVectors(a.to, b.to, k);
       const tall = aspect < 1.05, need = (q) => (tall && q.fitTall) || q.fit, space = tall ? Math.min(aspect * 1.55, 0.82) : aspect * 0.78;
-      const far = Math.max(tall ? 0.86 : 0.82, mix(need(a), need(b), k) / Math.min(1.5, space));
+      // on a small phone the slip may cover most of the screen: move the subject up and back until it shows
+      const { cover } = sway, over = tall ? mix(Math.max(0, (cover[i] ?? 0) - 0.55), Math.max(0, (cover[i + 1] ?? 0) - 0.55), k) : 0;
+      const far = Math.max(tall ? 0.86 : 0.82, mix(need(a), need(b), k) / Math.min(1.5, space)) * (1 + over);
       eye.sub(aim).multiplyScalar(far).add(aim);
       if (b.arc) eye.addScaledVector(b.arc, Math.sin(k * Math.PI));
       eye.x += sway.x * 0.5; eye.y -= sway.y * 0.3;
       camera.position.copy(eye); camera.lookAt(aim);
-      camera.setViewOffset(W, H, tall ? 0 : -W * mix(a.wide, b.wide, k), tall ? H * mix(a.tall, b.tall, k) : 0, W, H);
+      camera.setViewOffset(W, H, tall ? 0 : -W * mix(a.wide, b.wide, k), tall ? H * (mix(a.tall, b.tall, k) + over * 0.5) : 0, W, H);
     },
     render: () => renderer.render(scene, camera),
     /** Prepare all shaders without holding up the page. */

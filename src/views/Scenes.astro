@@ -47,6 +47,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
 <div class="scenes" id="scenes" data-words={JSON.stringify(words)}>
   <input class="rail" id="rail" type="range" min="0" max="1000" value="0" aria-label={rail} title={rail} hidden />
   <p class="slow" id="slow" role="status" hidden>{version.slow} <button type="button">{version.use}</button></p>
+  <p class="egg" id="egg" role="status" hidden><span></span> <button type="button" hidden>{version.exit}</button></p>
   <div class="world" data-scene="machine">
     <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div><div class="rim" hidden></div></div></div>
     <button class="version" id="version" type="button" data-simple={version.simple} data-deep={version.deep} hidden></button>
