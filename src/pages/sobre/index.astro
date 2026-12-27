@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { links } from '../../lib/i18n';
+---
+
+<Base lang="pt" title="Sobre" path="/sobre/">
+  <header class="page-head">
+    <h1>Sobre</h1>
+  </header>
+  <div class="prose">
+    <p>
+      Esta página contém informações sobre várias tecnologias que são utilizadas no dia a dia do
+      desenvolvedor Marcelo Fachinelli. O conteúdo está disponibilizado em português devido à
+      barreira que alguns desenvolvedores brasileiros enfrentam ao procurar conteúdo que esteja em
+      sua linguagem nativa.
+    </p>
+    <p>Para mais informações sobre o Marcelo, acesse:</p>
+    <ul>
+      <li><a href={links.github}>GitHub</a></li>
+      <li><a href={links.linkedin}>LinkedIn</a></li>
+    </ul>
+  </div>
+</Base>

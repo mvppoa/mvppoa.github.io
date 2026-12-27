@@ -1,0 +1,12 @@
+---
+import { postPaths, type Post } from '../../../../lib/posts';
+import PostView from '../../../../views/PostView.astro';
+
+export const getStaticPaths = () => postPaths('pt');
+
+interface Props {
+  post: Post;
+}
+---
+
+<PostView post={Astro.props.post} />

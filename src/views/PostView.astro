@@ -1,0 +1,75 @@
+---
+import { render } from 'astro:content';
+import Cover from '../components/Cover.astro';
+import PostCard from '../components/PostCard.astro';
+import Base from '../layouts/Base.astro';
+import { formatDate, otherLang, paths, strings } from '../lib/i18n';
+import {
+  getPosts,
+  getTranslation,
+  langOf,
+  minutesToRead,
+  slugOf,
+  urlOf,
+  type Post,
+} from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const lang = langOf(post);
+const t = strings[lang].blog;
+const { Content } = await render(post);
+const translation = await getTranslation(post);
+const more = (await getPosts(lang)).filter((other) => other.id !== post.id).slice(0, 3);
+const { title, description, category, date } = post.data;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  path={urlOf(post)}
+  translation={translation && urlOf(translation)}
+  fallback={paths.blog[otherLang(lang)]}
+  section="blog"
+  published={date}
+  noindex={post.data.draft}
+>
+  <article>
+    <header class="page-head post-head">
+      <p class="kicker">{t.categories[category]}</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <p class="meta">
+        <span>{t.by}</span>
+        {
+          date ? (
+            <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
+          ) : (
+            <span>{t.draft}</span>
+          )
+        }
+        <span>{minutesToRead(post)} {t.minutes}</span>
+      </p>
+    </header>
+    <div class="post-cover"><Cover seed={slugOf(post)} /></div>
+    <div class="prose"><Content /></div>
+  </article>
+  {
+    more.length > 0 && (
+      <section class="wrap latest">
+        <div class="section-head">
+          <h2>{t.more}</h2>
+        </div>
+        <div class="grid">
+          {more.map((other) => (
+            <PostCard post={other} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>

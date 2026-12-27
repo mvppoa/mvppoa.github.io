@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { otherLang, paths, strings, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = strings[lang].projects;
+---
+
+<Base
+  lang={lang}
+  title={t.title}
+  description={t.lead}
+  path={paths.projects[lang]}
+  translation={paths.projects[otherLang(lang)]}
+  section="projects"
+>
+  <header class="page-head">
+    <h1>{t.title}</h1>
+    <p>{t.lead}</p>
+  </header>
+  <div class="wrap">
+    <p class="notice">{t.soon}</p>
+  </div>
+</Base>

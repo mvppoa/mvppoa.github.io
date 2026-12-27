@@ -1,0 +1,34 @@
+---
+// When the resume arrives, drop noindex here and the sitemap filter in astro.config.mjs.
+import Base from '../layouts/Base.astro';
+import { links, otherLang, paths, strings, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = strings[lang].resume;
+---
+
+<Base
+  lang={lang}
+  title={t.title}
+  description={t.lead}
+  path={paths.resume[lang]}
+  translation={paths.resume[otherLang(lang)]}
+  section="resume"
+  noindex
+>
+  <header class="page-head">
+    <h1>{t.title}</h1>
+    <p>{t.lead}</p>
+  </header>
+  <div class="wrap">
+    <p class="notice">{t.soon}</p>
+    <p class="buttons">
+      <a href={links.linkedin}>LinkedIn</a>
+      <a href={links.github}>GitHub</a>
+    </p>
+  </div>
+</Base>

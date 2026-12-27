@@ -1,0 +1,70 @@
+// Checks the built site in dist/. Run `npm run build` first.
+import assert from 'node:assert/strict';
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const dist = join(import.meta.dirname, '..', 'dist');
+const read = (file) => readFileSync(join(dist, file), 'utf8');
+const pages = globSync('**/*.html', { cwd: dist });
+// A build with drafts is only for checking the layout.
+const drafts = { skip: process.env.SHOW_DRAFTS === '1' };
+const dockerPost = 'docker/comandos/2018/02/06/comandos-uteis-para-o-docker.html';
+
+test('the old addresses still work', () => {
+  assert.ok(read(dockerPost).includes('Matar todos os containers que estão rodando'));
+  assert.ok(read('sobre/index.html').includes('desenvolvedor Marcelo Fachinelli'));
+  assert.ok(read('feed.xml').includes('<rss'));
+});
+
+test('feed readers still recognise the 2018 post', () => {
+  const guid = `<guid isPermaLink="true">http://mvppoa.github.io/${dockerPost}</guid>`;
+  assert.ok(read('feed.xml').includes(guid));
+  assert.ok(!read('feed-en.xml').includes(dockerPost));
+});
+
+test('each section exists in both languages and links to its translation', () => {
+  const pairs = [
+    ['', 'pt/'],
+    ['blog/', 'pt/blog/'],
+    ['projects/', 'pt/projetos/'],
+    ['resume/', 'pt/curriculo/'],
+  ];
+  for (const [en, pt] of pairs) {
+    const enPage = read(`${en}index.html`);
+    const ptPage = read(`${pt}index.html`);
+    assert.match(enPage, /<html lang="en"/);
+    assert.match(ptPage, /<html lang="pt-BR"/);
+    assert.ok(enPage.includes(`hreflang="pt-BR" href="https://mvppoa.github.io/${pt}"`), pt);
+    assert.ok(ptPage.includes(`hreflang="en" href="https://mvppoa.github.io/${en}"`), en);
+  }
+});
+
+test('every internal link and asset resolves', () => {
+  for (const page of pages) {
+    for (const [, url] of read(page).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      const target = join(dist, decodeURI(url), url.endsWith('/') ? 'index.html' : '');
+      assert.ok(existsSync(target), `${page} links to ${url}`);
+    }
+  }
+});
+
+test('the sitemap lists the canonical address of every indexed page', drafts, () => {
+  const listed = [...read('sitemap-0.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url);
+  const canonical = pages
+    .map((page) => read(page))
+    .filter((html) => !html.includes('name="robots" content="noindex"'))
+    .map((html) => html.match(/rel="canonical" href="([^"]*)"/)[1]);
+  assert.deepEqual(listed.sort(), canonical.sort());
+});
+
+test('no draft is published', drafts, () => {
+  const files = globSync('src/content/blog/*/*.md').filter((file) =>
+    /^draft: true$/m.test(readFileSync(file, 'utf8').split(/^---$/m)[1]),
+  );
+  for (const file of files) {
+    const [slug, lang] = file.split(/[\\/]/).slice(-2);
+    const base = lang === 'pt.md' ? 'pt/blog' : 'blog';
+    assert.ok(!existsSync(join(dist, base, slug, 'index.html')), file);
+  }
+});

@@ -1,0 +1,52 @@
+---
+import PostCard from '../components/PostCard.astro';
+import Base from '../layouts/Base.astro';
+import { htmlLang, otherLang, paths, strings, type Lang } from '../lib/i18n';
+import { getPosts } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const other = otherLang(lang);
+const t = strings[lang].blog;
+const [lead, ...rest] = await getPosts(lang);
+---
+
+<Base
+  lang={lang}
+  title={t.title}
+  description={t.lead}
+  path={paths.blog[lang]}
+  translation={paths.blog[other]}
+  section="blog"
+>
+  <header class="page-head">
+    <h1>{t.title}</h1>
+    <p>{t.lead}</p>
+  </header>
+  <div class="wrap">
+    {
+      lead ? (
+        <PostCard post={lead} lead />
+      ) : (
+        <p class="notice">
+          {t.empty}{' '}
+          <a href={paths.blog[other]} hreflang={htmlLang[other]}>
+            {t.emptyLink}
+          </a>
+        </p>
+      )
+    }
+    {
+      rest.length > 0 && (
+        <div class="grid">
+          {rest.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</Base>
