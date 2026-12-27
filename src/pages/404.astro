@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { htmlLang, paths, strings, type Lang } from '../lib/i18n';
+
+const langs: Lang[] = ['en', 'pt'];
+---
+
+<Base lang="en" title={strings.en.notFound.title} noindex>
+  {
+    langs.map((lang) => (
+      <section class="page-head" lang={htmlLang[lang]}>
+        <h1>{strings[lang].notFound.title}</h1>
+        <p>{strings[lang].notFound.lead}</p>
+        <p>
+          <a href={paths.home[lang]}>{strings[lang].notFound.home}</a>
+        </p>
+      </section>
+    ))
+  }
+</Base>

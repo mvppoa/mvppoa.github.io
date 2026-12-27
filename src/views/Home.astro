@@ -1,0 +1,61 @@
+---
+import PostCard from '../components/PostCard.astro';
+import Base from '../layouts/Base.astro';
+import { otherLang, paths, strings, type Lang } from '../lib/i18n';
+import { getPosts } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = strings[lang];
+const posts = await getPosts(lang);
+
+const tickets = [
+  { key: 'blog', title: posts[0]?.data.title ?? t.home.blogEmpty, note: t.home.blogNote },
+  { key: 'projects', title: 'ArchFind', note: t.home.projectNote },
+  { key: 'resume', title: t.home.resumeTitle, note: t.home.resumeNote },
+] as const;
+---
+
+<Base lang={lang} path={paths.home[lang]} translation={paths.home[otherLang(lang)]}>
+  {/* The 3D kitchen takes the place of this wall when it is ready. */}
+  <div class="kitchen">
+    <section class="wall">
+      <div class="wrap">
+        <h1>{t.home.title}</h1>
+        <p>{t.home.lead}</p>
+      </div>
+    </section>
+    <section class="pass" aria-label={t.home.rail}>
+      <div class="wrap">
+        {
+          tickets.map(({ key, title, note }) => (
+            <a class="ticket" href={paths[key][lang]}>
+              <span class="ticket-head">{t.nav[key]}</span>
+              <strong>{title}</strong>
+              <span>{note}</span>
+              <span class="ticket-open">{t.home.open[key]}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+  {
+    posts.length > 0 && (
+      <section class="wrap latest">
+        <div class="section-head">
+          <h2>{t.home.latest}</h2>
+          <a href={paths.blog[lang]}>{t.home.all}</a>
+        </div>
+        <div class="grid">
+          {posts.slice(0, 3).map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>

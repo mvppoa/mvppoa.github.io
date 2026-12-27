@@ -1,0 +1,27 @@
+---
+import { formatDate, strings } from '../lib/i18n';
+import { langOf, minutesToRead, slugOf, urlOf, type Post } from '../lib/posts';
+import Cover from './Cover.astro';
+
+interface Props {
+  post: Post;
+  lead?: boolean;
+}
+
+const { post, lead = false } = Astro.props;
+const lang = langOf(post);
+const t = strings[lang].blog;
+---
+
+<article class:list={['card', { lead }]}>
+  <Cover seed={slugOf(post)} />
+  <div>
+    <p class="kicker">{t.categories[post.data.category]}</p>
+    <h2><a href={urlOf(post)}>{post.data.title}</a></h2>
+    <p>{post.data.description}</p>
+    <p class="meta">
+      {post.data.date ? formatDate(post.data.date, lang) : t.draft}, {minutesToRead(post)}{' '}
+      {t.minutes}
+    </p>
+  </div>
+</article>

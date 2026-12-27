@@ -1,0 +1,10 @@
+---
+// Keeps the address this post has had since 2018.
+import { getEntry } from 'astro:content';
+import PostView from '../../../../../../views/PostView.astro';
+
+const post = await getEntry('blog', 'docker-commands/pt');
+if (!post) throw new Error('The 2018 Docker post is missing from src/content/blog');
+---
+
+<PostView post={post} />
