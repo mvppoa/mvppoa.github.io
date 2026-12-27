@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import * as P from './props.js';
 import { makeNoodles } from './noodles.js';
 import { createStage, V, S, mix } from '../shared/stage.js';
+import { goldKey, hole, moveKey } from '../shared/key.js';
 import { laptop, paintCode, screen, wallScreen } from '../shared/screens.js';
 
 const TOP = P.LEVEL_HEIGHT, LOW = -P.LEVEL_HEIGHT;
@@ -13,15 +14,30 @@ const START = V(0, TOP + 1.3, 0), HEAT = V(0, 0.52, 0), ASIDE = V(-3.05, 0.06, -
 
 // camera, target, and where the subject sits on screen: [right on wide, up on tall]
 const SHOTS = [
-  { from: V(0.4, TOP + 5, 8.6), to: V(0.15, TOP + 2.3, 0), wide: 0.185, tall: -0.2, fit: 1.14 },
+  { from: V(0.4, TOP + 5, 8.6), to: V(0.15, TOP + 2.3, 0), wide: 0.185, tall: -0.2, fit: 1.32 },
   { from: V(0.4, TOP + 5, 6.8), to: V(0.1, TOP + 0.2, 0.1), wide: 0.19, tall: 0.2, fit: 1.45, fitTall: 1.68 },
-  { from: V(0.4, 3.6, 7.4), to: V(0.1, 1.55, 0), wide: 0.19, tall: 0.2, fit: 1, arc: V(0, 0, 2) },
-  { from: V(0.4, 3.6, 7.4), to: V(0.1, 1.55, 0), wide: 0.19, tall: 0.2, fit: 1 },
+  { from: V(0.4, 3.6, 7.4), to: V(0.1, 1.55, 0), wide: 0.19, tall: 0.2, fit: 1.16, arc: V(0, 0, 2) },
+  { from: V(0.4, 3.6, 7.4), to: V(0.1, 1.55, 0), wide: 0.19, tall: 0.2, fit: 1.16 },
   { from: V(0.4, LOW + 3.7, 5.3), to: V(0.1, LOW + 0.45, 0.1), wide: 0.2, tall: 0.2, fit: 1.36, arc: V(0, 0, 2) },
 ];
 
+const EXIT = V(1.3, LOW + 0.03, 1.75);
+const ENTER = { from: V(0.4, TOP + 9.5, 7.5), to: V(0.15, TOP + 1, 0.4), wide: 0, tall: 0, fit: 1.2 };
+const LEAVE = { from: V(1.2, LOW + 5.6, 5.4), to: V(1.3, LOW, 1.7), wide: 0, tall: 0, fit: 1 };
+// The gold key falls in from the board above and goes down one level at a time.
+const KEY = [
+  { s: -0.85, at: V(0, TOP + 9, 2.6), turn: [0.4, 0.3, 0] },
+  { s: -0.12, at: V(-0.5, TOP + 0.4, 1.42), turn: [0, 0.12, 0], spin: 2 },
+  { s: 1.12, at: V(-0.5, TOP + 0.4, 1.42), turn: [0, 0.12, 0] },
+  { s: 1.7, at: V(1.25, 0.3, 1.5), turn: [0, 0.2, 0], out: 1.6, spin: 2 },
+  { s: 3.3, at: V(1.25, 0.3, 1.5), turn: [0, 0.2, 0] },
+  { s: 3.85, at: V(1.3, LOW + 0.2, 1.75), turn: [0, -0.15, 0], out: 1.6, spin: 2 },
+  { s: 4.2, at: V(1.3, LOW + 0.2, 1.75), turn: [0, -0.15, 0] },
+  { s: 4.4, at: V(1.3, LOW - 1.2, 1.75), spin: 0.5 },
+];
+
 export function createScene({ canvas, lite = false, words }) {
-  const stage = createStage({ canvas, lite, shots: SHOTS }), { scene, sun, sway, aim } = stage;
+  const stage = createStage({ canvas, lite, shots: SHOTS, enter: ENTER, leave: LEAVE }), { scene, sun, sway, aim } = stage;
   const fire = new THREE.PointLight('#ff8a3c', 0, 5, 1.8);
   fire.position.set(0, 0.5, 1.5);
   scene.add(fire);
@@ -37,6 +53,8 @@ export function createScene({ canvas, lite = false, words }) {
   const plate = P.plate(); plate.position.set(0, LOW + 0.04, 0); scene.add(plate);
   const fork = P.fork(); fork.position.set(2.25, LOW + 0.02, 0.35); fork.rotation.y = -0.1; scene.add(fork);
   const trivet = P.mesh(new THREE.TorusGeometry(1, 0.05, 8, 40), P.mats.iron, ASIDE.x, 0.03, ASIDE.z, scene); trivet.rotation.x = Math.PI / 2;
+
+  const gold = goldKey(), gap = hole(EXIT); scene.add(gold, gap.m);
 
   // the recipe is a program, and the screens show which line is on the heat
   const code = screen(1024, 640);
@@ -204,6 +222,9 @@ export function createScene({ canvas, lite = false, words }) {
     const [active, state, status] = step();
     code.draw(state + active, (g, w, h) => paintCode(g, w, h, { file: 'dinner.js', lines: RECIPE, active, state, status }));
 
+    moveKey(gold, KEY, s);
+    gap.open(S(4.12, 4.27, s));
+
     // the food flies ahead on its way to the pan, so the camera hurries after it
     stage.frame(s, (i, f) => i === 1 ? S(0.06, 0.68, f) : S(0, 1, f));
     sun.target.position.set(aim.x, aim.y - 0.8, 0); sun.position.set(aim.x - 5, aim.y + 8.2, 6.5);
@@ -214,7 +235,7 @@ export function createScene({ canvas, lite = false, words }) {
     return k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.55 : 0;
   }
   return {
-    show, sway, info: stage.info, dispose: stage.dispose,
+    show, sway, info: stage.info, dispose: stage.dispose, warm: stage.warm, exit: () => stage.spot(EXIT, 1.7),
     resize(w, h, ratio) { burn.material.uniforms.px.value = steam.material.uniforms.px.value = stage.resize(w, h, ratio); },
     /** What is under this screen point: 'pan', an ingredient name, or null. */
     pick(x, y) {

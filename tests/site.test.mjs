@@ -56,6 +56,19 @@ test('the home page has the three scenes, machine first, with their text in the 
   }
 });
 
+test('the simple version has a picture for every chapter, and a button to switch', () => {
+  for (const [page, lang] of [['index.html', 'en'], ['pt/index.html', 'pt']]) {
+    const html = read(page);
+    const stills = [...html.matchAll(/<img[^>]+src="(\/scenes\/[^"]+)"/g)].map(([, src]) => src);
+    assert.equal(stills.length, 14, page);
+    for (const src of stills) {
+      assert.ok(src.startsWith(`/scenes/${lang}/`), src);
+      assert.ok(existsSync(new URL(`../dist${src}`, import.meta.url)), src);
+    }
+    assert.match(html, /<button[^>]+id="version"/, page);
+  }
+});
+
 test('the resume lists every role and offers its PDF', () => {
   for (const [page, pdf] of [
     ['resume/index.html', 'marcelo-fachinelli-resume.pdf'],

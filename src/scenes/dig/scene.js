@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mats, mesh, rnd, smoke, azulejo, canvas as paint } from '../kitchen/props.js';
 import { createStage, V, S, clamp, mix } from '../shared/stage.js';
+import { goldKey, moveKey } from '../shared/key.js';
 import { laptop, MONO, paintTerminal, screen } from '../shared/screens.js';
 
 // The first commits of this site's own repository.
@@ -15,6 +16,21 @@ const SHOTS = [
   { from: V(0.4, LEVEL[2] + 1.6, 8.6), to: V(0, LEVEL[2] - 0.1, 0), wide: 0.19, tall: 0.2, fit: 1.22 },
   { from: V(0.4, LEVEL[3] + 0.5, 8.6), to: V(0, LEVEL[3] - 0.05, 0), wide: 0.18, tall: 0.2, fit: 1.4, fitTall: 1.75 },
   { from: V(0.4, LEVEL[4] + 0.9, 7.6), to: V(0, LEVEL[4] + 0.2, 0.2), wide: 0.19, tall: 0.18, fit: 1.3 },
+];
+const ENTER = { from: V(0.4, 8.5, 9), to: V(0.3, 0.4, -0.4), wide: 0, tall: 0, fit: 1.1 };
+// The gold key falls through every layer, and ends up in the keyboard of the oldest computer.
+const KEY = [
+  { s: -0.85, at: V(0.3, 8, 1.5), turn: [0.4, 0.3, 0] },
+  { s: -0.12, at: V(1.9, 0.28, -0.35), turn: [0, -0.2, 0], spin: 2 },
+  { s: 0.1, at: V(1.9, 0.28, -0.35), turn: [0, -0.2, 0] },
+  { s: 0.9, at: V(-1.35, LEVEL[1] + 1.62, -0.1), turn: [0.1, 0.1, -0.03], out: 2, spin: 2 },
+  { s: 1.1, at: V(-1.35, LEVEL[1] + 1.62, -0.1), turn: [0.1, 0.1, -0.03] },
+  { s: 1.9, at: V(-0.5, LEVEL[2] + 1.62, -0.3), turn: [0.1, -0.2, -0.13], out: 2.2, spin: 2 },
+  { s: 2.1, at: V(-0.5, LEVEL[2] + 1.62, -0.3), turn: [0.1, -0.2, -0.13] },
+  { s: 2.9, at: V(0.8, LEVEL[3] + 1.02, -0.25), turn: [0.3, 0, -0.3], out: 2.2, spin: 2 },
+  { s: 3.1, at: V(0.8, LEVEL[3] + 1.02, -0.25), turn: [0.3, 0, -0.3] },
+  { s: 3.92, at: V(1.28, LEVEL[4] - 0.42, 1.22), turn: [0.14, -0.1, 0.05], size: 0.42, out: 1.6, spin: 2 },
+  { s: 9, at: V(1.28, LEVEL[4] - 0.42, 1.22), turn: [0.14, -0.1, 0.05], size: 0.42 },
 ];
 const std = (color, roughness = 0.9, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 
@@ -193,7 +209,7 @@ function sign(text) {
 }
 
 export function createScene({ canvas, lite = false, words }) {
-  const stage = createStage({ canvas, lite, shots: SHOTS, room: '#7d6a58', bounce: '#a8703c', reach: 7 }), { scene, sun, lamp, aim } = stage;
+  const stage = createStage({ canvas, lite, shots: SHOTS, enter: ENTER, room: '#7d6a58', bounce: '#a8703c', reach: 7 }), { scene, sun, lamp, aim } = stage;
   sun.color.set('#fff0d8'); lamp.color.set('#ffbe78');
   scene.add(trench(lite));
 
@@ -249,7 +265,7 @@ export function createScene({ canvas, lite = false, words }) {
   CAPS.forEach(([ch, x, y], i) => { const k = keycap(ch, ['#f4efe2', '#d8321c', '#2148b8'][i % 3]); k.position.set(x, y, face(x, y) + 0.12); k.rotation.set(1.15 + rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.6, 0.6)); scene.add(k); });
   [['#22335f', -2.9, -9.9, 0.4], ['#c5361f', 3, -10.3, -0.5], ['#2b2b30', 2.8, -14.95, 0.3]].forEach(([col, x, y, r]) => { const f = floppy(col); f.position.set(x, y, face(x, y) + 0.1); f.rotation.set(-0.25, 0.15, r); scene.add(f); });
 
-  const SIGNS = [[0.55, 1.62, 0.78], [0.55, 1.62, 0.78], [-1.5, 1.5, 0.78], [1.4, 1.95, 0.5]]; // x, height above the find, size
+  const SIGNS = [[0.55, 1.62, 0.78], [1.35, 1.55, 0.78], [-1.5, 1.5, 0.78], [1.4, 1.95, 0.5]]; // x, height above the find, size
   words.years.forEach((text, i) => { const [x, y, size] = SIGNS[i], b = sign(text); b.position.set(x, LEVEL[i + 1] + y, 0.95); b.scale.setScalar(size); b.rotation.set(0, -0.05, i % 2 ? 0.03 : -0.03); scene.add(b); });
 
   const find = slab(); find.G.position.set(0, LEVEL[1], -0.12); scene.add(find.G);
@@ -263,6 +279,7 @@ export function createScene({ canvas, lite = false, words }) {
   const ledge = mesh(new RoundedBoxGeometry(5.2, 1.2, 3.2, 4, 0.3), std('#4d4658', 1), 0, LEVEL[4] - 1.42, 0.45, scene);
   const phosphor = new THREE.PointLight('#5dff8c', 0, 7, 1.5); phosphor.position.set(-0.1, LEVEL[4] + 0.9, 2); scene.add(phosphor);
 
+  const gold = goldKey(); scene.add(gold);
   const dust = smoke(lite ? 14 : 24, '#d59a5c', 1.7, 1.1); scene.add(dust);
   let puff = -9, now = 0, s = 0, lines = ['> hello, world', '', '> _'];
   const paintNow = () => term.draw(lines.join('\n'), (g, w, h) => paintTerminal(g, w, h, lines, { size: 0.082 }));
@@ -270,7 +287,7 @@ export function createScene({ canvas, lite = false, words }) {
   const touch = V(0, 0, 0);
 
   return {
-    sway: stage.sway, info: stage.info, dispose: stage.dispose,
+    sway: stage.sway, info: stage.info, dispose: stage.dispose, warm: stage.warm,
     resize(w, h, ratio) { dust.material.uniforms.px.value = stage.resize(w, h, ratio); },
     show(at, time, moving = true) {
       s = at; now = time;
@@ -283,6 +300,7 @@ export function createScene({ canvas, lite = false, words }) {
       const u = dust.material.uniforms;
       u.t.value = time * 3; u.at.value.copy(tool.position); u.amt.value = Math.max(clamp(1 - (time - puff) / 0.8) * (time - puff >= 0 ? 1 : 0), Math.sin(sweep * Math.PI) * 0.8) * 0.3; dust.visible = u.amt.value > 0.01;
       if (moving) crt.children[3].material.color.setScalar(0.96 + 0.04 * Math.sin(time * 31));
+      moveKey(gold, KEY, s);
       stage.frame(s);
       sun.intensity = 3.4 * mix(1, 0.62, deep);
       sun.target.position.set(0, aim.y, 0); sun.position.set(-7, aim.y + 6.5, 8);

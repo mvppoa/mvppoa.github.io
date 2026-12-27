@@ -9,8 +9,9 @@ export const clamp = (x) => Math.min(1, Math.max(0, x));
 export const S = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const mix = (a, b, k) => a + (b - a) * k;
 
-export function createStage({ canvas, lite, shots, room = '#8a8fa0', bounce = '#e9e4da', reach = 6.5 }) {
+export function createStage({ canvas, lite, shots, enter, leave, room = '#8a8fa0', bounce = '#e9e4da', reach = 6.5 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking for errors makes the page wait for every shader
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -37,13 +38,15 @@ export function createStage({ canvas, lite, shots, room = '#8a8fa0', bounce = '#
   const lamp = new THREE.PointLight('#ffd3a0', 0, 16, 1.6);
   scene.add(sun, sun.target, lamp);
 
-  const eye = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), sway = { x: 0, y: 0 }, ray = new THREE.Raycaster();
+  // enter is where the camera comes from (s = -1), leave where it goes after the last chapter
+  const path = [enter ?? shots[0], ...shots, leave ?? shots.at(-1)];
+  const eye = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), edge = V(0, 0, 0), sway = { x: 0, y: 0 }, ray = new THREE.Raycaster();
   let W = 1, H = 1, aspect = 1, dpr = 1;
   return {
     renderer, scene, camera, sun, lamp, sway, aim,
     /** Point the camera for story moment s. `ease` can change how it travels between two shots. */
     frame(s, ease = (i, f) => S(0, 1, f)) {
-      const i = Math.min(shots.length - 2, Math.floor(s)), a = shots[i], b = shots[i + 1], k = ease(i, s - i);
+      const i = Math.min(shots.length - 1, Math.max(-1, Math.floor(s))), a = path[i + 1], b = path[i + 2], k = i === shots.length - 1 ? S(0, 0.34, s - i) : clamp(ease(i, s - i)); // off to the exit first, then hold still while it opens
       eye.lerpVectors(a.from, b.from, k); aim.lerpVectors(a.to, b.to, k);
       const tall = aspect < 1.05, need = (q) => (tall && q.fitTall) || q.fit, space = tall ? Math.min(aspect * 1.55, 0.82) : aspect * 0.78;
       const far = Math.max(tall ? 0.86 : 0.82, mix(need(a), need(b), k) / Math.min(1.5, space));
@@ -54,6 +57,8 @@ export function createStage({ canvas, lite, shots, room = '#8a8fa0', bounce = '#
       camera.setViewOffset(W, H, tall ? 0 : -W * mix(a.wide, b.wide, k), tall ? H * mix(a.tall, b.tall, k) : 0, W, H);
     },
     render: () => renderer.render(scene, camera),
+    /** Prepare all shaders without holding up the page. */
+    warm: () => renderer.compileAsync(scene, camera),
     resize(w, h, ratio = dpr) {
       W = w; H = h; dpr = ratio; aspect = w / h;
       camera.aspect = aspect; camera.updateProjectionMatrix();
@@ -61,6 +66,8 @@ export function createStage({ canvas, lite, shots, room = '#8a8fa0', bounce = '#
       return h * ratio;
     },
     project(v) { tmp.copy(v).project(camera); return { x: (tmp.x * 0.5 + 0.5) * W, y: (-tmp.y * 0.5 + 0.5) * H }; },
+    /** Where a square opening of this size is on the screen, for the page to open the next scene from. */
+    spot(at, size) { const a = this.project(at), b = this.project(edge.copy(at).setX(at.x + size / 2)); return { ...a, r: Math.abs(b.x - a.x) }; },
     ray(x, y) { ray.setFromCamera({ x: (x / W) * 2 - 1, y: 1 - (y / H) * 2 }, camera); return ray; },
     info: () => ({ ...renderer.info.render, dpr }),
     dispose() { scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { m?.map?.dispose(); m?.dispose(); }); }); scene.environment.dispose(); renderer.dispose(); },
