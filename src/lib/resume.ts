@@ -186,8 +186,8 @@ export const roles: Role[] = [
     start: '2006-02',
     end: '2012-01',
     summary: {
-      en: 'Built payment software, including a Java server for ISO 8583 card messages, a parking system on card terminals and a web app for smart lockers.',
-      pt: 'Construí software de pagamentos, incluindo um servidor Java para mensagens de cartão ISO 8583, um sistema de estacionamento em maquininhas de cartão e um aplicativo web para armários inteligentes.',
+      en: 'Made software for credit card machines, including a Java server for ISO 8583 card messages, a parking system on card terminals and a web app for smart lockers.',
+      pt: 'Fiz software para máquinas de cartão de crédito, incluindo um servidor Java para mensagens de cartão ISO 8583, um sistema de estacionamento em terminais de cartão e um aplicativo web para armários inteligentes.',
     },
     skills: ['java', 'linux'],
   },
