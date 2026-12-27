@@ -18,7 +18,7 @@ export type Section = 'blog' | 'projects' | 'resume';
 export const links = {
   github: 'https://github.com/mvppoa',
   source: 'https://github.com/mvppoa/mvppoa.github.io',
-  linkedin: 'https://www.linkedin.com/in/marcelo-fachinelli-51b89121/',
+  linkedin: 'https://www.linkedin.com/in/marcelofachinelli/',
 };
 
 export const formatDate = (date: Date, lang: Lang) =>
@@ -43,8 +43,8 @@ const en = {
     blogNote: 'A new post every week',
     projectsTitle: 'The first one is on its way',
     projectsNote: 'Things I build, and what each one teaches me',
-    resumeTitle: 'Full resume coming soon',
-    resumeNote: 'My work history is on LinkedIn for now',
+    resumeTitle: 'Shipping production software since 2006',
+    resumeNote: 'High-traffic backends, low-latency systems and AI agents',
     open: { blog: 'Read the blog', projects: 'See the projects', resume: 'Open the resume' },
     latest: 'Latest from the blog',
     all: 'All posts',
@@ -67,8 +67,16 @@ const en = {
   },
   resume: {
     title: 'Resume',
-    lead: 'Marcelo Fachinelli, software engineer who ships with AI.',
-    soon: 'The full resume is coming soon. Until then, my work history is on LinkedIn and my code is on GitHub.',
+    pdf: '/marcelo-fachinelli-resume.pdf',
+    download: 'Download the PDF',
+    about: 'Summary',
+    experience: 'Experience',
+    filter: 'Pick a skill to see where I used it',
+    every: 'Showing every role',
+    some: 'Used in {n} of {total} roles',
+    present: 'Present',
+    education: 'Education',
+    languages: 'Languages',
   },
   notFound: { title: 'Page not found', lead: 'There is no page at this address.', home: 'Back to the start' },
 };
@@ -87,8 +95,8 @@ const pt: typeof en = {
     blogNote: 'Post novo toda semana',
     projectsTitle: 'O primeiro está a caminho',
     projectsNote: 'O que eu construo e o que cada projeto me ensina',
-    resumeTitle: 'Currículo completo em breve',
-    resumeNote: 'Por enquanto, meu histórico está no LinkedIn',
+    resumeTitle: 'Software em produção desde 2006',
+    resumeNote: 'Backends de alto tráfego, sistemas de baixa latência e agentes de IA',
     open: { blog: 'Ler o blog', projects: 'Ver os projetos', resume: 'Abrir o currículo' },
     latest: 'Últimos posts',
     all: 'Todos os posts',
@@ -111,8 +119,16 @@ const pt: typeof en = {
   },
   resume: {
     title: 'Currículo',
-    lead: 'Marcelo Fachinelli, engenheiro de software que entrega com IA.',
-    soon: 'O currículo completo chega em breve. Até lá, meu histórico profissional está no LinkedIn e meu código, no GitHub.',
+    pdf: '/marcelo-fachinelli-curriculo.pdf',
+    download: 'Baixar o PDF',
+    about: 'Resumo',
+    experience: 'Experiência',
+    filter: 'Escolha uma habilidade para ver onde a usei',
+    every: 'Mostrando todos os cargos',
+    some: 'Usada em {n} de {total} cargos',
+    present: 'Atual',
+    education: 'Formação',
+    languages: 'Idiomas',
   },
   notFound: { title: 'Página não encontrada', lead: 'Não existe página neste endereço.', home: 'Voltar ao início' },
 };
