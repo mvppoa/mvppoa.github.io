@@ -212,9 +212,10 @@ html:not(.js) :is(#shell, .chips, #reply) { display: none; }
   .js .world:not(.flat) section:first-of-type { padding-top: 1.5rem; }
   .intro :is(h1, h2) { font-size: clamp(2.2rem, 9.4vw, 3.8rem); margin-bottom: 0.75rem; }
   .intro p { font-size: 1.0625rem; }
-  .intro .go { margin-top: 0.9rem; }
+  .intro .go { margin-top: 0.9rem; gap: 0.5rem; }
+  .intro :is(.cta, .pill) { min-height: 2.75rem; padding-inline: 0.95rem; font-size: 1rem; }
   .intro :is(.jump, .hint) { margin-top: 0.5rem; }
-  .world :is(.cta, .pill) { padding-inline: 1.15rem; }
+  .slip :is(.cta, .pill) { padding-inline: 1.15rem; }
   .js .world:not(.flat) .pin { align-items: flex-end; justify-content: center; }
   .js .world:not(.flat) .slip { width: min(35rem, 100%); padding: 1rem 1.25rem; border-radius: 20px; font-size: 1.0rem; line-height: 1.45; }
   .slip :is(h2, h3) { font-size: 1.7rem; margin-bottom: 0.5rem; }
