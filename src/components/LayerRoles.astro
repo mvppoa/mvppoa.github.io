@@ -1,0 +1,28 @@
+---
+// The jobs found in one layer of the dig, straight from the resume.
+import { paths, type Lang } from '../lib/i18n';
+import { layers, scenes, years, type Layer } from '../lib/scenes';
+
+interface Props {
+  lang: Lang;
+  layer: Layer;
+}
+
+const { lang, layer } = Astro.props;
+const { now, onResume } = scenes[lang];
+---
+
+<div class="finds">
+  {
+    layers[layer].map((role, i) => (
+      <details name={layer} open={i === 0}>
+        <summary>
+          <b>{role.company}</b> <span>{years([role], now)}</span>
+        </summary>
+        <p class="job">{role.title[lang]}, {role.place[lang]}</p>
+        <p>{role.summary[lang]}</p>
+        <p><a href={`${paths.resume[lang]}#${role.id}`}>{onResume}</a></p>
+      </details>
+    ))
+  }
+</div>

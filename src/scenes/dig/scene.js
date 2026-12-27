@@ -182,7 +182,17 @@ function floppy(color) {
   return G;
 }
 
-export function createScene({ canvas, lite = false }) {
+/** A board on two ropes with the years of a layer. */
+function sign(text) {
+  const G = new THREE.Group(), L = 2.15;
+  mesh(new RoundedBoxGeometry(L, 0.56, 0.09, 3, 0.04), std('#8a5a2e', 0.8), 0, 0, 0, G);
+  const t = paint(768, 200, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff6dc'; g.font = `700 92px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2); });
+  mesh(new THREE.PlaneGeometry(L, 0.56), std('#fff', 0.8, 0, { map: t, transparent: true }), 0, 0, 0.052, G).castShadow = false;
+  for (const x of [-0.85, 0.85]) mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 6), std('#fffbe9', 0.8), x, 0.5, 0, G);
+  return G;
+}
+
+export function createScene({ canvas, lite = false, words }) {
   const stage = createStage({ canvas, lite, shots: SHOTS, room: '#7d6a58', bounce: '#a8703c', reach: 7 }), { scene, sun, lamp, aim } = stage;
   sun.color.set('#fff0d8'); lamp.color.set('#ffbe78');
   scene.add(trench(lite));
@@ -238,6 +248,9 @@ export function createScene({ canvas, lite = false }) {
   const CAPS = [['{', 2.9, -1.95], ['}', 3.35, -5.75], [';', -2.6, -6.4], ['esc', 2.7, -7.05], ['=>', -3.1, -11.3], ['/', 2.6, -11.9], ['tab', -2.4, -16.4], ['#', 3.1, -16.2], ['0', -3.3, -17.4], ['1', 2.9, -21.2]];
   CAPS.forEach(([ch, x, y], i) => { const k = keycap(ch, ['#f4efe2', '#d8321c', '#2148b8'][i % 3]); k.position.set(x, y, face(x, y) + 0.12); k.rotation.set(1.15 + rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.6, 0.6)); scene.add(k); });
   [['#22335f', -2.9, -9.9, 0.4], ['#c5361f', 3, -10.3, -0.5], ['#2b2b30', 2.8, -14.95, 0.3]].forEach(([col, x, y, r]) => { const f = floppy(col); f.position.set(x, y, face(x, y) + 0.1); f.rotation.set(-0.25, 0.15, r); scene.add(f); });
+
+  const SIGNS = [[0.55, 1.62, 0.78], [0.55, 1.62, 0.78], [-1.5, 1.5, 0.78], [1.4, 1.95, 0.5]]; // x, height above the find, size
+  words.years.forEach((text, i) => { const [x, y, size] = SIGNS[i], b = sign(text); b.position.set(x, LEVEL[i + 1] + y, 0.95); b.scale.setScalar(size); b.rotation.set(0, -0.05, i % 2 ? 0.03 : -0.03); scene.add(b); });
 
   const find = slab(); find.G.position.set(0, LEVEL[1], -0.12); scene.add(find.G);
   const tool = brush(); scene.add(tool);

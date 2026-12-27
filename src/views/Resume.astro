@@ -61,7 +61,7 @@ const ids = Object.keys(skills) as SkillId[];
         <ol class="roles">
           {
             roles.map((role) => (
-              <li data-skills={role.skills.join(' ')}>
+              <li id={role.id} data-skills={role.skills.join(' ')}>
                 <p class="when">
                   {formatMonth(role.start, lang)} – {role.end ? formatMonth(role.end, lang) : t.present}
                 </p>

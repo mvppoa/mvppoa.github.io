@@ -47,6 +47,8 @@ path if the script can't find it.
 ## The 3D scenes on the home page
 
 - `src/lib/scenes.ts` has all the text, in both languages. `src/views/Scenes.astro` is the page part.
+- The jobs in the scenes come from `src/lib/resume.ts`. `LAYERS` in `scenes.ts` says which layer of the dig
+  each one is in, and `npm test` fails if a role on the resume is missing there.
 - `src/scenes/home.js` turns the scroll position into a moment `s` of each scene's story. It loads a
   scene when it comes near and draws it only while it is visible.
 - `src/scenes/{machine,kitchen,dig}/scene.js` each export `createScene()`. Its `show(s, seconds, moving)`
