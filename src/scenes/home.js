@@ -2,6 +2,8 @@
 // Each .world has its own canvas. The scenes load one after the other and draw only while visible.
 // The inline script in Scenes.astro has already chosen: with .deep on <html> the page is the 3D version,
 // without it this is the simple version, and only the old terminal and the version switch work.
+import { hideEggs } from './eggs/index.js';
+
 const root = document.documentElement, $ = (q) => document.querySelector(q), all = (q, el = document) => [...el.querySelectorAll(q)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = matchMedia('(pointer: coarse), (max-width: 800px)').matches;
 const SCENES = { machine: () => import('./machine/scene.js'), kitchen: () => import('./kitchen/scene.js'), dig: () => import('./dig/scene.js') };
@@ -75,7 +77,10 @@ function standIn(w) {
 
 // ---------- drawing ----------
 // Resizing empties the canvas, so whoever calls this draws again before the browser paints.
-function fit(w) { w.scene.resize(w.view.clientWidth, w.view.clientHeight, w.ratio); }
+function fit(w) {
+  w.scene.sway.cover = w.sections.map((s) => (s.querySelector('.slip')?.offsetHeight ?? 0) / w.view.clientHeight);
+  w.scene.resize(w.view.clientWidth, w.view.clientHeight, w.ratio);
+}
 async function load(w) {
   w.loading = true;
   try {
@@ -107,10 +112,13 @@ async function loadAll() {
     await new Promise((r) => quiet(r, { timeout: 1500 }));
   }
 }
+const reading = () => all('.world section').findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.6);
 function goSimple() {
   if (!deep()) return;
+  const here = reading();
   stop();
   root.classList.remove('deep');
+  if (scrollY > 0) here?.scrollIntoView({ behavior: 'instant' }); // the simple version is shorter
   rail.hidden = true;
   labelSwitch();
 }
@@ -250,6 +258,8 @@ function toggleTest() {
 $('#break').addEventListener('click', toggleTest);
 
 // ---------- the old terminal ----------
+const eggs = hideEggs({ words: words.eggs, calm });
+const SECRETS = { 'sudo su': eggs.cow, konami: eggs.hero, exit: eggs.off };
 let shell = ['> hello, world', '', '> _'];
 const { commands, notFound, tryHelp } = words.terminal, dig = worlds.find((w) => w.name === 'dig');
 function runCommand(text) {
@@ -260,6 +270,7 @@ function runCommand(text) {
   dig.scene?.print(shell);
   dig.drawn = -1;
   $('#reply').textContent = cmd === 'clear' ? '' : out.join('\n');
+  if (Object.hasOwn(SECRETS, cmd)) { $('#cmd').blur(); SECRETS[cmd](); }
 }
 $('#shell').addEventListener('submit', (e) => { e.preventDefault(); runCommand($('#cmd').value || 'help'); $('#cmd').value = ''; });
 all('[data-cmd]').forEach((b) => b.addEventListener('click', () => runCommand(b.dataset.cmd)));
@@ -269,19 +280,40 @@ const swap = $('#version');
 function labelSwitch() { swap.textContent = deep() ? swap.dataset.simple : swap.dataset.deep; swap.hidden = false; }
 function choose(version) {
   try { localStorage.setItem('scenes', version); } catch { /* private mode: the choice lasts for this page only */ }
-  // come back to the chapter they were reading
-  const here = all('.world section').findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.6);
-  if (here) history.replaceState(null, '', '#' + here.id);
+  // Come back to the chapter they were reading. A reload restores the old scroll position, even with a
+  // hash, and the two versions differ in height, so the next page scrolls there itself.
+  const here = reading();
+  if (here) {
+    history.replaceState(null, '', '#' + here.id);
+    try { sessionStorage.setItem('chapter', here.id); } catch { /* then the hash has to do */ }
+  }
   location.reload();
 }
+function comeBack() {
+  let id = null;
+  try { id = sessionStorage.getItem('chapter'); sessionStorage.removeItem('chapter'); } catch { /* nothing saved */ }
+  if (!id) return;
+  const go = () => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }));
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+}
+comeBack();
 swap.addEventListener('click', () => choose(deep() ? 'simple' : '3d'));
 $('#slow button').addEventListener('click', () => choose('simple'));
 labelSwitch();
 
 // ---------- surroundings ----------
-const sizes = new ResizeObserver(() => { measure(); for (const w of worlds) refit(w); });
+// A phone's address bar comes and goes while scrolling. That moves the stops, but the canvas keeps its size.
+let size = '';
+function resized() {
+  measure();
+  const now = [worlds[0].view.clientWidth, worlds[0].view.clientHeight, scenesEl.offsetHeight].join();
+  if (now === size) return;
+  size = now;
+  for (const w of worlds) refit(w);
+}
+const sizes = new ResizeObserver(resized);
 sizes.observe($('#scenes'));
-addEventListener('resize', () => { measure(); for (const w of worlds) refit(w); });
+addEventListener('resize', resized);
 document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
 if (deep()) {
