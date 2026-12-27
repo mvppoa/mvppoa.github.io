@@ -8,7 +8,6 @@ export default defineConfig({
   build: { format: 'preserve' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(resume|curriculo)\/?$/.test(page),
       // With 'preserve' the plugin drops the ending of every address.
       serialize: (item) => {
         const ending = item.url.includes('/docker/comandos/') ? '.html' : '/';

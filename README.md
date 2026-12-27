@@ -38,6 +38,12 @@ The text starts here. The page adds the title, the subtitle and the byline.
 A draft never reaches the public site. `SHOW_DRAFTS=1 npm run build` builds one with drafts,
 for checking only. This repository is public, though, so anyone can read a draft here.
 
+## Update the resume
+
+The text is in `src/lib/resume.ts`, in both languages. After a change, run `npm run resume-pdf` and
+commit the two PDFs in `public/`. It prints the resume pages with Chrome, so set `CHROME` to its
+path if the script can't find it.
+
 ## The 3D scenes on the home page
 
 - `src/lib/scenes.ts` has all the text, in both languages. `src/views/Scenes.astro` is the page part.

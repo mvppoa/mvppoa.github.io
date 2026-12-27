@@ -1,7 +1,8 @@
 ---
-// When the resume arrives, drop noindex here and the sitemap filter in astro.config.mjs.
 import Base from '../layouts/Base.astro';
 import { links, otherLang, paths, strings, type Lang } from '../lib/i18n';
+import { education, formatMonth, languages, profile, roles, skills, type SkillId } from '../lib/resume';
+import '../styles/resume.css';
 
 interface Props {
   lang: Lang;
@@ -9,26 +10,136 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = strings[lang].resume;
+const ids = Object.keys(skills) as SkillId[];
 ---
 
 <Base
   lang={lang}
   title={t.title}
-  description={t.lead}
+  description={profile.headline[lang]}
   path={paths.resume[lang]}
   translation={paths.resume[otherLang(lang)]}
   section="resume"
-  noindex
 >
-  <header class="page-head">
-    <h1>{t.title}</h1>
-    <p>{t.lead}</p>
-  </header>
-  <div class="wrap">
-    <p class="notice">{t.soon}</p>
-    <p class="buttons">
-      <a href={links.linkedin}>LinkedIn</a>
-      <a href={links.github}>GitHub</a>
-    </p>
+  <div class="resume">
+    <header class="page-head">
+      <h1>Marcelo Fachinelli</h1>
+      <p>{profile.headline[lang]}</p>
+      <p class="contact">
+        <span>{profile.place[lang]}</span>
+        <a href={links.linkedin}>{links.linkedin.replace(/^https:\/\/www\.|\/$/g, '')}</a>
+        <a href={links.github}>{links.github.replace('https://', '')}</a>
+        <a class="site-link" href={paths.home.en}>mvppoa.github.io</a>
+      </p>
+      <p class="buttons">
+        <a href={t.pdf} download>{t.download}</a>
+      </p>
+    </header>
+
+    <div class="wrap">
+      <section class="resume-summary" aria-label={t.about}>
+        {profile.summary.map((text) => <p>{text[lang]}</p>)}
+      </section>
+
+      <section aria-labelledby="experience">
+        <div class="section-head">
+          <h2 id="experience">{t.experience}</h2>
+        </div>
+        <div class="skill-filter" data-some={t.some} data-all={t.every} hidden>
+          <p id="filter-label">{t.filter}</p>
+          <div role="group" aria-labelledby="filter-label">
+            {
+              ids.map((id) => (
+                <button type="button" data-skill={id} aria-pressed="false">
+                  {skills[id][lang]}
+                </button>
+              ))
+            }
+          </div>
+          <p class="meta" role="status">{t.every}</p>
+        </div>
+        <ol class="roles">
+          {
+            roles.map((role) => (
+              <li data-skills={role.skills.join(' ')}>
+                <p class="when">
+                  {formatMonth(role.start, lang)} – {role.end ? formatMonth(role.end, lang) : t.present}
+                </p>
+                <div>
+                  <h3>{role.title[lang]}</h3>
+                  <p class="where">
+                    <strong>{role.company}</strong>, {role.place[lang]}
+                  </p>
+                  <p>{role.summary[lang]}</p>
+                  {role.points && (
+                    <ul>
+                      {role.points.map((point) => <li>{point[lang]}</li>)}
+                    </ul>
+                  )}
+                  <p class="role-skills">{role.skills.map((id) => <span data-skill={id}>{skills[id][lang]}</span>)}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <div class="resume-more">
+        <section aria-labelledby="education">
+          <div class="section-head"><h2 id="education">{t.education}</h2></div>
+          <ul>
+            {
+              education.map(({ title, school, when }) => (
+                <li>
+                  <strong>{title[lang]}</strong>
+                  <span>{school}, {when}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+        <section aria-labelledby="languages">
+          <div class="section-head"><h2 id="languages">{t.languages}</h2></div>
+          <ul>
+            {
+              languages.map(({ name, level }) => (
+                <li>
+                  <strong>{name[lang]}</strong>
+                  <span>{level[lang]}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
   </div>
 </Base>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('.skill-filter')!;
+  const buttons = [...filter.querySelectorAll('button')];
+  const status = filter.querySelector('[role="status"]')!;
+  const roles = [...document.querySelectorAll<HTMLElement>('.roles > li')];
+
+  function show(skill?: string) {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.skill === skill));
+    let count = 0;
+    for (const role of roles) {
+      const match = !skill || role.dataset.skills!.split(' ').includes(skill);
+      role.classList.toggle('dim', !match);
+      if (match) count++;
+      for (const tag of role.querySelectorAll<HTMLElement>('[data-skill]'))
+        tag.classList.toggle('on', tag.dataset.skill === skill);
+    }
+    status.textContent = skill
+      ? filter.dataset.some!.replace('{n}', String(count)).replace('{total}', String(roles.length))
+      : filter.dataset.all!;
+  }
+
+  filter.addEventListener('click', ({ target }) => {
+    const button = (target as Element).closest('button');
+    if (button) show(button.getAttribute('aria-pressed') === 'true' ? undefined : button.dataset.skill);
+  });
+  filter.hidden = false;
+</script>

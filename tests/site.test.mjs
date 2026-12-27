@@ -52,6 +52,18 @@ test('the home page has the three scenes, machine first, with their text in the 
   }
 });
 
+test('the resume lists every role and offers its PDF', () => {
+  for (const [page, pdf] of [
+    ['resume/index.html', 'marcelo-fachinelli-resume.pdf'],
+    ['pt/curriculo/index.html', 'marcelo-fachinelli-curriculo.pdf'],
+  ]) {
+    const html = read(page);
+    assert.equal(html.match(/<li data-skills=/g).length, 8, page);
+    assert.ok(html.includes(`href="/${pdf}"`), page);
+    assert.equal(readFileSync(join(dist, pdf)).subarray(0, 5).toString(), '%PDF-', pdf);
+  }
+});
+
 test('every internal link and asset resolves', () => {
   for (const page of pages) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
