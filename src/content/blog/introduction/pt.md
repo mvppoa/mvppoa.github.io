@@ -1,40 +1,36 @@
 ---
-title: "Programar é cozinhar, e a IA acabou de me abrir a despensa inteira"
-description: "Quem eu sou, por que estou criando mais do que nunca e o que vou servir aqui toda semana."
-category: kitchen
+title: "Os projetos que eu não conseguia fazer à mão"
+description: "Quem eu sou, o que quero construir e o que a IA mudou no meu jeito de explorar ideias."
+category: ai
 date: 2026-12-27
 ---
 
-Oi, eu sou o Marcelo. Sou engenheiro de software e, para mim, desenvolver software é como cozinhar.
-
-Adoro preparar uma boa refeição e ver a alegria no rosto de quem está comendo. Criar software me dá a mesma sensação. Você escolhe os ingredientes, segue a receita até saber a hora de ignorá-la e, no fim, coloca o prato na frente de alguém. A cara da pessoa já diz se deu certo.
+Sou Marcelo Fachinelli, engenheiro de software que entrega com IA. Neste blog, vou escrever sobre o que construo, como construo e o que aprendo no caminho.
 
 ## Em resumo
 
-- **Quem eu sou:** um engenheiro de software que adora criar coisas que as pessoas gostam de usar
-- **O que mudou:** a IA me permite testar linguagens e designs que eu nunca tive tempo de explorar
-- **O que esperar:** um post por semana, em português e em inglês, incluindo os pratos que eu queimar
+- **Quem eu sou:** um engenheiro de software que entrega com IA
+- **O que quero fazer:** construir mais e explorar os projetos que não cabiam quando eu escrevia todo o código à mão
+- **O que esperar:** um post por semana, em português e em inglês
 
-## Os pratos que eu nunca consegui fazer
+## Por que agora
 
-Durante anos, tive mais ideias do que conseguia construir. Escrever cada linha à mão fazia com que todo projeto tivesse um preço, pago em noites e fins de semana. Uma linguagem nova significava aprender a sintaxe antes de descobrir se a ideia prestava. Um design novo significava dias de trabalho em algo que talvez fosse para o lixo.
+Havia projetos que eu queria explorar e não conseguia, por causa do que escrever código à mão exige. Para descobrir se uma ideia é boa, primeiro é preciso conhecer a linguagem, aprender o framework e escrever código suficiente para testá-la. Você paga esse custo antes de aprender qualquer coisa sobre a ideia em si.
 
-Por isso, muita ideia ficou só na lista.
+A IA reduziu esse custo. Ela me deu liberdade para explorar qualquer linguagem e qualquer design, e para testar o que funciona e o que não funciona. Não conhecer uma linguagem deixou de ser motivo para abandonar uma ideia, e posso comparar designs na prática, em vez de tentar adivinhar qual é o melhor.
 
-A IA mudou isso. Ela me deu liberdade para explorar qualquer linguagem e qualquer design, e para testar o que funciona e o que não funciona. Posso experimentar uma ideia, provar e decidir se ela merece mais tempo. Quando não merece, perco muito menos do que perdia antes.
+## O que continua sendo meu trabalho
 
-Isso não quer dizer que a cozinha funciona sozinha. Alguém ainda precisa decidir o que vale a pena cozinhar, provar antes de servir e assumir a culpa quando sai salgado demais. Esse é o meu trabalho, e é a parte de que eu mais gosto.
+Poder testar mais ideias torna o critério mais importante, não menos. Ainda sou eu quem decide o que vale a pena construir, confere se funciona como deveria e responde pelo resultado.
 
-## Vou queimar algumas panelas
+Também sei que alguns experimentos vão falhar. Quando isso acontecer, quero entender o motivo e fazer melhor na próxima vez.
 
-Quem tenta pratos novos erra alguns. Eu erro. Mas aprendo com os meus erros e faço melhor na próxima vez, e não trocaria isso por repetir para sempre a mesma receita segura.
+## Sobre o que vou escrever
 
-Então este blog não vai mostrar só o prato pronto. Quero contar o que quebrou, quanto custou e o que eu faria diferente.
+- **Projetos:** o que construí, as decisões por trás e o resultado
+- **Trabalho com IA:** onde ajudou, onde não ajudou e quanto custou
+- **Erros:** o que quebrou e o que mudei por causa disso
 
-## O que tem no cardápio
+Um dos próximos posts é sobre um canal no YouTube que automatizei com o Claude, incluindo como cortei cerca de um terço da etapa mais cara.
 
-Quero criar mais e explorar os projetos que antes não cabiam no meu tempo. Um deles já saiu do forno: um canal no YouTube que funcionava quase sozinho. Em um próximo post, explico como automatizei tudo e como cortei cerca de um terço da etapa mais cara.
-
-Vai ter post novo toda semana, em português e em inglês.
-
-Puxe uma cadeira. Se alguma coisa estiver sem sal, me avise. É assim que o próximo prato sai melhor.
+O que mais gosto nesse trabalho é ver as pessoas aproveitando algo que eu fiz. Se tiver uma pergunta ou sugestão, você me encontra no [GitHub](https://github.com/mvppoa) e no [LinkedIn](https://www.linkedin.com/in/marcelo-fachinelli-51b89121/).

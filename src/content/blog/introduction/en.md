@@ -1,40 +1,36 @@
 ---
-title: "Software is cooking, and AI just handed me the whole pantry"
-description: "Who I am, why I'm building more than ever, and what I'll be serving here every week."
-category: kitchen
+title: "The projects I couldn't build by hand"
+description: "Who I am, what I want to build, and what AI changed about how I explore ideas."
+category: ai
 date: 2026-12-27
 ---
 
-Hi, I'm Marcelo. I'm a software engineer, and I see software development as cooking.
-
-I love to prepare a good meal and watch the joy on people's faces as they eat it. Building software gives me the same feeling. You choose the ingredients, you follow a recipe until you know when to ignore it, and then you put the plate in front of someone. Their face tells you whether it worked.
+I'm Marcelo Fachinelli, a software engineer who ships with AI. This blog is where I'll write about what I build, how I build it and what I learn along the way.
 
 ## At a glance
 
-- **Who I am:** a software engineer who loves building things people enjoy using
-- **What changed:** AI lets me try languages and designs I never had the time to explore
-- **What to expect:** one post a week, in English and Portuguese, including the dishes I burn
+- **Who I am:** a software engineer who ships with AI
+- **What I want to do:** build more, and explore the projects I couldn't take on when I wrote all the code by hand
+- **What to expect:** one post a week, in English and Portuguese
 
-## The dishes I never got to cook
+## Why now
 
-For years, I had more ideas than I could build. Writing every line by hand meant that each project had a price, paid in evenings and weekends. A new language meant learning its syntax before I could find out whether my idea was any good. A new design meant days of work on something I might throw away.
+There are projects I wanted to explore and couldn't, because of what writing code by hand demands. To find out whether an idea is any good, you first need to know the language, pick up the framework and write enough working code to try it. You pay that cost before you learn anything about the idea itself.
 
-So a lot of ideas stayed on the list.
+AI lowered that cost. It gave me the freedom to explore any language and any design, and to test what works and what doesn't. An unfamiliar language is no longer a reason to drop an idea, and I can compare designs by using them instead of guessing which one is better.
 
-AI changed that. It gave me the freedom to explore any language and any design, and to test what works and what doesn't. I can try an idea, taste it, and decide whether it deserves more time. When it doesn't, I've lost far less than I used to.
+## What stays my job
 
-That doesn't mean the kitchen runs itself. Someone still has to decide what's worth cooking, taste it before it leaves the kitchen, and own the result when it's too salty. That's my job, and it's the part I enjoy most.
+Being able to try more ideas makes judgment more important, not less. I still decide what is worth building, check that it does what it should, and answer for the result.
 
-## I will burn things
+I also expect some experiments to fail. When one does, I want to understand why and do better the next time.
 
-When you try new dishes, you screw some of them up. I certainly do. But I learn from my mistakes and do better the next time, and I wouldn't swap that for cooking the same safe meal forever.
+## What I'll write about
 
-So this blog won't only show the finished plate. I want to write about what broke, what it cost and what I'd do differently.
+- **Projects:** what I built, the decisions behind it and how it turned out
+- **Working with AI:** where it helped, where it didn't and what it cost
+- **Mistakes:** what broke, and what I changed because of it
 
-## What's on the menu
+One of the next posts covers a YouTube channel I automated with Claude, including how I cut its most expensive step by about a third.
 
-I want to build more, and to explore the projects I couldn't get to before. One is already out of the oven: a YouTube channel that mostly ran itself. In a later post, I'll explain how I automated it, and how I cut its most expensive step by about a third.
-
-There will be a new post every week, in English and in Portuguese.
-
-Pull up a chair. If something tastes off, tell me. That's how the next dish gets better.
+What I like most about this work is seeing people enjoy something I made. If you have a question or a suggestion, you can find me on [GitHub](https://github.com/mvppoa) and [LinkedIn](https://www.linkedin.com/in/marcelo-fachinelli-51b89121/).
