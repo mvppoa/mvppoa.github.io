@@ -1,7 +1,7 @@
-// Easter eggs. "sudo su" turns on super cow powers, and the Konami code calls Patch, who fixes a bug.
+// Easter eggs. "sudo apt-get" turns on super cow powers, and the Konami code calls Patch, who fixes a bug.
 // Both can be typed anywhere on the page or in the old terminal. On a phone, tap a gold label five times:
 // the kitchen's brings the cows, the others bring Patch.
-const CODE = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a', LAST = CODE.split(' ').length;
+const CODE = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a', LAST = CODE.split(' ').length, COW = 'sudo apt-get';
 
 export function hideEggs({ words, calm }) {
   const box = document.querySelector('#egg'), text = box.querySelector('span'), exit = box.querySelector('button');
@@ -50,10 +50,10 @@ export function hideEggs({ words, calm }) {
     // people press Enter after a command, and here that key would also start the first scene
     if (e.key === 'Enter' && e.timeStamp < ignoreEnter) { ignoreEnter = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
     keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-LAST);
-    if (e.key.length === 1) typed = (typed + e.key.toLowerCase()).slice(-7);
-    if (e.key === ' ' && typed.endsWith('sudo ')) e.preventDefault(); // not a page down this time
+    if (e.key.length === 1) typed = (typed + e.key.toLowerCase()).slice(-COW.length);
+    if (e.key === ' ' && (typed.endsWith('sudo ') || e.timeStamp < ignoreEnter)) e.preventDefault(); // not a page down this time
     if (keys.join(' ') === CODE) { keys = []; hero(); }
-    if (typed === 'sudo su') { typed = ''; ignoreEnter = e.timeStamp + 4000; cow(); }
+    if (typed === COW) { typed = ''; ignoreEnter = e.timeStamp + 6000; cow(); } // "moo" may still follow
   }, { capture: true });
 
   // ---------- touch and mouse ----------

@@ -259,11 +259,11 @@ $('#break').addEventListener('click', toggleTest);
 
 // ---------- the old terminal ----------
 const eggs = hideEggs({ words: words.eggs, calm });
-const SECRETS = { 'sudo su': eggs.cow, konami: eggs.hero, exit: eggs.off };
+const SECRETS = { 'sudo apt-get': eggs.cow, konami: eggs.hero, exit: eggs.off };
 let shell = ['> hello, world', '', '> _'];
 const { commands, notFound, tryHelp } = words.terminal, dig = worlds.find((w) => w.name === 'dig');
 function runCommand(text) {
-  const cmd = text.trim().toLowerCase().slice(0, 40);
+  const cmd = text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^(sudo )?apt(-get)?( moo)?$/, 'sudo apt-get').slice(0, 40);
   if (!cmd) return;
   const out = (Object.hasOwn(commands, cmd) ? commands[cmd] : [`${cmd.slice(0, 16)}: ${notFound}`, tryHelp]);
   shell = cmd === 'clear' ? ['> _'] : [...shell.slice(0, -1), '> ' + cmd, ...out, '> _'].slice(-24);

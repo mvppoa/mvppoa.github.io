@@ -64,8 +64,8 @@ path if the script can't find it.
   It is also what shows without JavaScript.
 - After a change to a scene or its text, run `npm run scene-stills` to take the still pictures again.
   The first lines of `scripts/scene-stills.mjs` say what it needs.
-- Easter eggs are in `src/scenes/eggs/`: `sudo su` turns on super cow powers, and the Konami code calls Patch,
-  a robot who fixes a bug. Type them anywhere on the home page, or type `sudo su` or `konami` in the old
+- Easter eggs are in `src/scenes/eggs/`: `sudo apt-get` turns on super cow powers, and the Konami code calls Patch,
+  a robot who fixes a bug. Type them anywhere on the home page, or type `sudo apt-get` or `konami` in the old
   terminal. On a phone, tap a scene's gold label five times. The characters are our own, built from boxes in `models.js`.
 - Phones get lighter scenes. With reduced motion the scenes change only as you scroll.
 
