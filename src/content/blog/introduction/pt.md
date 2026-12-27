@@ -5,7 +5,7 @@ category: ai
 date: 2026-12-27
 ---
 
-Sou Marcelo Fachinelli. Comecei a colocar software em produção em 2006, em uma empresa da região de Porto Alegre que fazia sistemas de pagamento. Trabalhei em um servidor para ISO 8583, um formato de mensagem usado em transações com cartão, e em um sistema de estacionamento que rodava em maquininhas.
+Sou Marcelo Fachinelli. Comecei a colocar software em produção em 2006, em uma empresa da região de Porto Alegre que fazia software para máquinas de cartão de crédito. Trabalhei em um servidor para ISO 8583, um formato de mensagem usado em transações com cartão, e em um sistema de estacionamento que rodava em maquininhas.
 
 De lá para cá, passei por royalties de música, rastreamento de entregas e gateways de negociação de alta frequência na London Stock Exchange Group. Parte desse último trabalho era decidir em qual núcleo do processador cada tarefa deveria rodar, para ficar perto da memória que usava. Hoje escalo serviços na VIOOH, um marketplace programático de mídia digital out-of-home (DOOH), para que aguentem um grande volume de transações e continuem rápidos.
 
