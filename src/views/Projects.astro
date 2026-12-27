@@ -1,5 +1,4 @@
 ---
-import Cover from '../components/Cover.astro';
 import Base from '../layouts/Base.astro';
 import { otherLang, paths, strings, type Lang } from '../lib/i18n';
 
@@ -24,13 +23,6 @@ const t = strings[lang].projects;
     <p>{t.lead}</p>
   </header>
   <div class="wrap">
-    <article class="card lead">
-      <Cover seed="archfind" />
-      <div>
-        <p class="kicker">{t.soon}</p>
-        <h2>ArchFind</h2>
-        <p>{t.archfind}</p>
-      </div>
-    </article>
+    <p class="notice">{t.soon}</p>
   </div>
 </Base>

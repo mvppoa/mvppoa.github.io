@@ -14,7 +14,7 @@ const posts = await getPosts(lang);
 
 const tickets = [
   { key: 'blog', title: posts[0]?.data.title ?? t.home.blogEmpty, note: t.home.blogNote },
-  { key: 'projects', title: 'ArchFind', note: t.home.projectNote },
+  { key: 'projects', title: t.home.projectsTitle, note: t.home.projectsNote },
   { key: 'resume', title: t.home.resumeTitle, note: t.home.resumeNote },
 ] as const;
 ---

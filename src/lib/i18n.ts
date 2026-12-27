@@ -42,7 +42,8 @@ const en = {
     rail: 'What is on the menu',
     blogEmpty: 'The first post is in the oven',
     blogNote: 'A new post every week',
-    projectNote: 'Historical journeys, day by day on old maps',
+    projectsTitle: 'The first one is in the oven',
+    projectsNote: 'Things I build, and what each one teaches me',
     resumeTitle: 'Still being plated',
     resumeNote: 'My work history is on LinkedIn for now',
     open: { blog: 'Read the blog', projects: 'See the projects', resume: 'Open the resume' },
@@ -62,10 +63,8 @@ const en = {
   },
   projects: {
     title: 'Projects',
-    lead: 'Things I built, and what each one taught me.',
-    soon: 'In the oven',
-    archfind:
-      'ArchFind follows historical figures day by day across old and modern maps, using documents from the period to work out the routes they probably took.',
+    lead: 'Things I build, and what each one teaches me.',
+    soon: 'The first project is in the oven.',
   },
   resume: {
     title: 'Resume',
@@ -89,7 +88,8 @@ const pt: typeof en = {
     rail: 'O que tem no cardápio',
     blogEmpty: 'O primeiro post está no forno',
     blogNote: 'Post novo toda semana',
-    projectNote: 'Viagens históricas, dia a dia em mapas antigos',
+    projectsTitle: 'O primeiro está no forno',
+    projectsNote: 'O que eu construo e o que cada projeto me ensina',
     resumeTitle: 'Sendo empratado',
     resumeNote: 'Por enquanto, meu histórico está no LinkedIn',
     open: { blog: 'Ler o blog', projects: 'Ver os projetos', resume: 'Abrir o currículo' },
@@ -109,10 +109,8 @@ const pt: typeof en = {
   },
   projects: {
     title: 'Projetos',
-    lead: 'O que eu construí e o que cada projeto me ensinou.',
-    soon: 'No forno',
-    archfind:
-      'O ArchFind acompanha figuras históricas dia a dia em mapas antigos e modernos, usando documentos da época para descobrir os caminhos que elas provavelmente fizeram.',
+    lead: 'O que eu construo e o que cada projeto me ensina.',
+    soon: 'O primeiro projeto está no forno.',
   },
   resume: {
     title: 'Currículo',
