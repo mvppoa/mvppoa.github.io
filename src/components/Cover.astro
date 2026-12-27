@@ -1,6 +1,6 @@
 ---
-// A plate seen from above, drawn from the post's slug so every post gets its
-// own dish and both languages share the same one.
+// A commit graph, drawn from the post's slug so every post gets its own and
+// both languages share the same one.
 interface Props {
   seed: string;
 }
@@ -16,55 +16,51 @@ const random = () => {
 };
 const between = (min: number, max: number) => min + random() * (max - min);
 
-const walls = ['#1d3fbb', '#ffc531', '#e5482d', '#2f7d4f'];
-const wallIndex = Math.floor(random() * walls.length);
-const wall = walls[wallIndex];
-const foods = walls.filter((_, index) => index !== wallIndex);
+const colors = ['#1d3fbb', '#ffc531', '#e5482d', '#2f7d4f'];
+const [background] = colors.splice(Math.floor(random() * colors.length), 1);
+const step = 80;
+const main = 220;
 
-const cx = between(270, 370);
-const turn = between(0, 360);
-const sauce = foods[0];
-const pieces = Array.from({ length: 7 }, (_, index) => {
-  const angle = (index / 7) * Math.PI * 2 + between(-0.3, 0.3);
-  const distance = index === 0 ? 0 : between(30, 62);
+// Each branch leaves the main line, carries a few commits and merges back.
+const branches = [
+  { y: main - 100, from: Math.floor(between(0, 2)), length: Math.floor(between(4, 6)) },
+  { y: main + 80, from: Math.floor(between(2, 4)), length: Math.floor(between(3, 5)) },
+].map((branch, index) => {
+  const start = branch.from * step + 40;
+  const end = start + branch.length * step;
   return {
-    x: cx + Math.cos(angle) * distance,
-    y: 180 + Math.sin(angle) * distance,
-    r: between(11, 25),
-    color: foods[index % foods.length],
-    leaf: index % 3 === 2,
-    turn: between(0, 180),
+    color: colors[index],
+    path: `M${start} ${main}C${start + 50} ${main} ${start + 30} ${branch.y} ${start + step} ${branch.y}H${end - step}C${end - 30} ${branch.y} ${end - 50} ${main} ${end} ${main}`,
+    commits: Array.from({ length: branch.length - 1 }, (_, i) => start + (i + 1) * step),
+    y: branch.y,
   };
 });
+const latest = Math.floor(between(6, 8)) * step + 40;
 ---
 
 <svg class="cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="640" height="360" fill={wall}></rect>
-  <g stroke="#fff" stroke-opacity=".16" stroke-width="2">
-    {Array.from({ length: 8 }, (_, i) => <path d={`M${(i + 1) * 80 - 40} 0V360`} />)}
-    {Array.from({ length: 4 }, (_, i) => <path d={`M0 ${(i + 1) * 80 - 20}H640`} />)}
+  <rect width="640" height="360" fill={background}></rect>
+  <g stroke="#fff" stroke-opacity=".14" stroke-width="2">
+    {Array.from({ length: 8 }, (_, i) => <path d={`M${i * step + 40} 0V360`} />)}
+    {Array.from({ length: 4 }, (_, i) => <path d={`M0 ${i * step + 60}H640`} />)}
   </g>
-  <circle cx={cx + 8} cy="192" r="142" fill="#14181f" opacity=".2"></circle>
-  <circle cx={cx} cy="180" r="142" fill="#fff"></circle>
-  <circle cx={cx} cy="180" r="100" fill="#eef2f1"></circle>
-  <path
-    d={`M${cx - 78} 180a78 78 0 0 1 150-30`}
-    fill="none"
-    stroke={sauce}
-    stroke-width="13"
-    stroke-linecap="round"
-    transform={`rotate(${turn} ${cx} 180)`}></path>
+  <g fill="none" stroke-width="12" stroke-linecap="round">
+    {branches.map((branch) => <path d={branch.path} stroke={branch.color} />)}
+    <path d={`M-20 ${main}H${latest}`} stroke="#fff"></path>
+  </g>
   {
-    pieces.map((piece) =>
-      piece.leaf ? (
-        <path
-          d={`M${-piece.r * 1.3} 0Q0 ${-piece.r} ${piece.r * 1.3} 0Q0 ${piece.r} ${-piece.r * 1.3} 0Z`}
-          fill={piece.color}
-          transform={`translate(${piece.x} ${piece.y}) rotate(${piece.turn})`}
-        />
-      ) : (
-        <circle cx={piece.x} cy={piece.y} r={piece.r} fill={piece.color} />
-      ),
+    branches.map((branch) =>
+      branch.commits.map((x) => (
+        <circle cx={x} cy={branch.y} r="15" fill="#fff" stroke={branch.color} stroke-width="10" />
+      )),
     )
   }
+  {
+    Array.from({ length: 8 }, (_, i) => i * step + 40)
+      .filter((x) => x < latest)
+      .map((x) => (
+        <circle cx={x} cy={main} r="15" fill={background} stroke="#fff" stroke-width="10" />
+      ))
+  }
+  <circle cx={latest} cy={main} r="27" fill="#14181f" stroke="#fff" stroke-width="12"></circle>
 </svg>

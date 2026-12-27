@@ -9,7 +9,7 @@ const blog = defineCollection({
     .object({
       title: z.string(),
       description: z.string(),
-      category: z.enum(['kitchen', 'ai', 'devops']),
+      category: z.enum(['ai', 'devops']),
       date: z.coerce.date().optional(),
       draft: z.boolean().default(false),
       /** Only for posts that must keep an address from the old site. */
