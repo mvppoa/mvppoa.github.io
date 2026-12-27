@@ -12,28 +12,52 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { machine, kitchen, dig, now, rail, script } = scenes[lang];
+const { machine, kitchen, dig, now, rail, version, script } = scenes[lang];
 const viooh = findRole('viooh');
 const span = (layer: Layer) => years(layers[layer], now);
 const words = { ...script, dig: { years: (['slab', 'containers', 'fossil', 'bedrock'] as const).map(span) } };
-const [beforeCode, code, afterCode] = dig.lead.split(/[{}]/);
+const still = (scene: string, chapter: number) => `/scenes/${lang}/${scene}-${chapter}.webp`;
 const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.html';
 ---
 
 <script is:inline>
-  // Without JavaScript the sections stay short and the scenes are plain colour.
-  document.documentElement.classList.add('js');
+  // Runs before the page is drawn, in any browser, so it is written in old JavaScript.
+  // .js: scripts work. .deep: this browser gets the 3D version. Otherwise the simple version stays.
+  (function (root) {
+    root.classList.add('js');
+    var pick = null;
+    try { pick = localStorage.getItem('scenes'); } catch (e) {}
+    function capable() {
+      if (!('noModule' in document.createElement('script')) || !window.ResizeObserver || !Array.prototype.findLast || !window.CSS || !CSS.supports('clip-path', 'inset(1px round 1px)')) return false;
+      var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: pick !== '3d' });
+      if (!gl) return false;
+      var info = gl.getExtension('WEBGL_debug_renderer_info'), card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      if (pick === '3d') return true;
+      var net = navigator.connection;
+      return !/swiftshader|llvmpipe|software|basic render/i.test(card) && !(navigator.deviceMemory <= 2) && !(navigator.hardwareConcurrency <= 2) && !(net && net.saveData);
+    }
+    if (pick === 'simple' || !capable()) return;
+    root.classList.add('deep');
+    // if the 3D code never arrives, fall back
+    setTimeout(function () { if (!root.dataset.scenes) root.classList.remove('deep'); }, 10000);
+  })(document.documentElement);
 </script>
 <div class="scenes" id="scenes" data-words={JSON.stringify(words)}>
   <input class="rail" id="rail" type="range" min="0" max="1000" value="0" aria-label={rail} title={rail} hidden />
+  <p class="slow" id="slow" role="status" hidden>{version.slow} <button type="button">{version.use}</button></p>
   <div class="world" data-scene="machine">
-    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
-    <section id="machine">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div><div class="rim" hidden></div></div></div>
+    <button class="version" id="version" type="button" data-simple={version.simple} data-deep={version.deep} hidden></button>
+    <section id="machine" data-still={still('machine', 0)}>
+      <img class="still" src={still('machine', 0)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="intro">
+        <p class="step">{machine.step}</p>
         <h1>{machine.title}</h1>
         <p>{machine.lead}</p>
         <p class="go">
-          <a class="cta" href="#draft">{machine.start}</a>
+          <a class="cta" href="#draft" id="start">{machine.start}</a>
           <a class="pill" href={paths.resume[lang]}>{machine.resume}</a>
         </p>
         <p class="jump">
@@ -42,7 +66,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         <p class="hint" data-hint hidden>{machine.hint}</p>
       </div>
     </section>
-    <section id="draft">
+    <section id="draft" data-still={still('machine', 1)}>
+      <img class="still" src={still('machine', 1)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h2>{machine.draft.title}</h2>
@@ -51,7 +76,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="tests">
+    <section id="tests" data-still={still('machine', 2)}>
+      <img class="still" src={still('machine', 2)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h2>{machine.tests.title}</h2>
@@ -64,7 +90,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="ship">
+    <section id="ship" data-still={still('machine', 3)}>
+      <img class="still" src={still('machine', 3)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h2>{machine.ship.title}</h2>
@@ -77,16 +104,19 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
   </div>
 
   <div class="world" data-scene="kitchen">
-    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
-    <section id="kitchen">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div><div class="rim" hidden></div></div></div>
+    <section id="kitchen" data-still={still('kitchen', 0)}>
+      <img class="still" src={still('kitchen', 0)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="intro">
+        <p class="step">{kitchen.step}</p>
         <h2>{kitchen.title}</h2>
         <p>{kitchen.lead}</p>
         <p class="go"><a class="cta" href="#ingredients">{kitchen.start}</a></p>
         <p class="hint" data-hint hidden>{kitchen.hint}</p>
       </div>
     </section>
-    <section id="ingredients">
+    <section id="ingredients" data-still={still('kitchen', 1)}>
+      <img class="still" src={still('kitchen', 1)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{kitchen.prep.title}</h3>
@@ -97,7 +127,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="burnt">
+    <section id="burnt" data-still={still('kitchen', 2)}>
+      <img class="still" src={still('kitchen', 2)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{kitchen.burnt.title}</h3>
@@ -106,7 +137,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="second-try">
+    <section id="second-try" data-still={still('kitchen', 3)}>
+      <img class="still" src={still('kitchen', 3)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{kitchen.fix.title}</h3>
@@ -115,7 +147,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="plate">
+    <section id="plate" data-still={still('kitchen', 4)}>
+      <img class="still" src={still('kitchen', 4)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{kitchen.plate.title}</h3>
@@ -128,15 +161,18 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
   </div>
 
   <div class="world" data-scene="dig">
-    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
-    <section id="dig">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div><div class="rim" hidden></div></div></div>
+    <section id="dig" data-still={still('dig', 0)}>
+      <img class="still" src={still('dig', 0)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="intro">
+        <p class="step">{dig.step}</p>
         <h2>{dig.title}</h2>
-        <p>{beforeCode}<code>{code}</code>{afterCode}</p>
+        <p>{dig.lead}</p>
         <p class="go"><a class="cta" href="#layer-code">{dig.start}</a></p>
       </div>
     </section>
-    <section id="layer-code">
+    <section id="layer-code" data-still={still('dig', 1)}>
+      <img class="still" src={still('dig', 1)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{dig.slab.title}</h3>
@@ -146,7 +182,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="layer-containers">
+    <section id="layer-containers" data-still={still('dig', 2)}>
+      <img class="still" src={still('dig', 2)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{dig.containers.title}</h3>
@@ -155,7 +192,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="layer-fossil">
+    <section id="layer-fossil" data-still={still('dig', 3)}>
+      <img class="still" src={still('dig', 3)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{dig.fossil.title}</h3>
@@ -166,7 +204,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         </article>
       </div>
     </section>
-    <section id="bedrock">
+    <section id="bedrock" data-still={still('dig', 4)}>
+      <img class="still" src={still('dig', 4)} width="880" height="800" alt="" loading="lazy" decoding="async" />
       <div class="pin">
         <article class="slip">
           <h3>{dig.bedrock.title}</h3>

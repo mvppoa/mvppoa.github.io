@@ -5,15 +5,18 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mats, mesh, rnd, canvas as paint } from '../kitchen/props.js';
 import { createStage, V, S, mix } from '../shared/stage.js';
+import { goldKey, hole, moveKey } from '../shared/key.js';
 import { MONO, paintCode, screen, wallScreen } from '../shared/screens.js';
 
 const CHIP = 12.5, GATE = 21.5, RACK = 41, LANES = 12;
 const SHOTS = [
-  { from: V(-0.8, 5.6, 9.6), to: V(0.2, 1.2, -0.7), wide: 0.18, tall: -0.2, fit: 1.5, fitTall: 1.85 },
+  { from: V(-0.8, 5.6, 9.6), to: V(0.2, 1.2, -0.7), wide: 0.15, tall: -0.2, fit: 1.75, fitTall: 1.85 },
   { from: V(-0.8, 5.8, CHIP + 7.4), to: V(0.2, 0.35, CHIP + 0.5), wide: 0.19, tall: 0.2, fit: 1.2 },
   { from: V(-0.8, 5, GATE + 8.6), to: V(0.2, 0.8, GATE + 0.3), wide: 0.21, tall: 0.2, fit: 1.5, fitTall: 1.85 },
-  { from: V(-0.8, 3.8, RACK + 11), to: V(0.2, 2.05, RACK), wide: 0.19, tall: 0.2, fit: 1.2, arc: V(0, 3.2, 0) },
+  { from: V(-0.8, 3.8, RACK + 11), to: V(0.2, 2.05, RACK), wide: 0.19, tall: 0.2, fit: 1.3, arc: V(0, 3.2, 0) },
 ];
+const EXIT = V(0, 0.02, RACK + 6.4);
+const LEAVE = { from: V(-0.2, 7.4, RACK + 11), to: V(0, 0, RACK + 6.2), wide: 0, tall: 0, fit: 1.1 };
 const RED = '#c5271d';
 const std = (color, roughness = 0.5, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 
@@ -21,7 +24,7 @@ const std = (color, roughness = 0.5, metalness = 0, o = {}) => new THREE.MeshSta
 const ROWS = [
   [['`', 1, 'Backquote'], ...'1234567890'.split('').map((c) => [c, 1, 'Digit' + c]), ['-', 1, 'Minus'], ['=', 1, 'Equal'], ['del', 2, 'Backspace']],
   [['tab', 1.5, 'Tab'], ...'QWERTYUIOP'.split('').map((c) => [c, 1, 'Key' + c]), ['[', 1, 'BracketLeft'], [']', 1, 'BracketRight'], ['\\', 1.5, 'Backslash']],
-  [['ctrl', 1.75, 'ControlLeft'], ...'ASDFGHJKL'.split('').map((c) => [c, 1, 'Key' + c]), [';', 1, 'Semicolon'], ["'", 1, 'Quote'], ['ship', 2.25, 'Enter']],
+  [['ctrl', 1.75, 'ControlLeft'], ...'ASDFGHJKL'.split('').map((c) => [c, 1, 'Key' + c]), [';', 1, 'Semicolon'], ["'", 1, 'Quote'], ['enter', 2.25, 'Enter']],
   [['shift', 2.25, 'ShiftLeft'], ...'ZXCVBNM'.split('').map((c) => [c, 1, 'Key' + c]), [',', 1, 'Comma'], ['.', 1, 'Period'], ['/', 1, 'Slash'], ['shift', 2.75, 'ShiftRight']],
   [['fn', 1.25, 'Fn'], ['alt', 1.25, 'AltLeft'], ['cmd', 1.25, 'MetaLeft'], ['', 6.25, 'Space'], ['cmd', 1.25, 'MetaRight'], ['alt', 1.25, 'AltRight'], ['{ }', 2.5, 'Braces']],
 ];
@@ -115,7 +118,7 @@ function pcb() {
 }
 
 export function createScene({ canvas, lite = false, words }) {
-  const stage = createStage({ canvas, lite, shots: SHOTS, room: '#8f7f84', bounce: '#d8553f', reach: 7 }), { scene, sun, aim } = stage;
+  const stage = createStage({ canvas, lite, shots: SHOTS, leave: LEAVE, room: '#8f7f84', bounce: '#d8553f', reach: 7 }), { scene, sun, aim } = stage;
   scene.background = new THREE.Color(RED);
   scene.fog = new THREE.Fog(RED, 15, 30);
   scene.environmentIntensity = 0.6; sun.color.set('#fff6e8');
@@ -129,6 +132,21 @@ export function createScene({ canvas, lite = false, words }) {
   const view = screen(1024, 620), mon = wallScreen(view.tex, 5, 3.03); mon.position.set(1.1, 2.55, -2.6); mon.rotation.x = -0.05; scene.add(mon);
   mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.1, 20), mats.steel, 1.1, 0.55, -2.8, scene);
   mesh(new RoundedBoxGeometry(2, 0.09, 1.2, 3, 0.04), mats.steel, 1.1, 0.06, -2.7, scene);
+
+  // ---------- the gold key: it leaves the keyboard and takes the change to production ----------
+  const gold = goldKey(), gap = hole(EXIT); scene.add(gold, gap.m);
+  kb.G.updateMatrixWorld(true);
+  const KEY = [
+    { s: 0.12, at: kb.keys.Enter.getWorldPosition(V(0, 0, 0)), turn: [0.07, 0, 0] },
+    { s: 0.95, at: V(0.1, 0.24, CHIP + 2.75), up: 1.6, spin: 1 },
+    { s: 1.6, at: V(0.1, 0.24, GATE - 1.5), up: 0.3 },
+    { s: 1.9, at: V(0.1, 0.24, GATE - 1.5) }, // waits for the tests
+    { s: 1.99, at: V(0.1, 0.24, GATE + 2.5) },
+    { s: 2.9, at: V(-0.9, 0.24, RACK + 2.5), up: 0.5 },
+    { s: 3.08, at: V(-0.9, 0.24, RACK + 2.5) },
+    { s: 3.3, at: V(0, 0.3, EXIT.z), up: 0.8 },
+    { s: 3.44, at: V(0, -1.2, EXIT.z), spin: 0.5 },
+  ];
 
   // ---------- U1: the model ----------
   const chip = new THREE.Group(); chip.position.z = CHIP; scene.add(chip);
@@ -191,6 +209,7 @@ export function createScene({ canvas, lite = false, words }) {
   const press = (code) => { if (!kb.keys[code]) return false; pressed[code] = now; return true; };
   const typeKey = (code, char) => {
     if (!press(code)) return;
+    if (code === 'Enter' && !touched) return; // sends what the screen has been typing
     if (!touched) { touched = true; typed = ''; }
     if (code === 'Enter') typed = typed && !typed.endsWith('\n') ? typed + '\n' : typed;
     else if (code === 'Backspace') typed = typed.slice(0, -1);
@@ -208,7 +227,7 @@ export function createScene({ canvas, lite = false, words }) {
     });
   }
   return {
-    sway: stage.sway, info: stage.info, dispose: stage.dispose, resize: stage.resize,
+    sway: stage.sway, info: stage.info, dispose: stage.dispose, warm: stage.warm, exit: () => stage.spot(EXIT, 1.7), resize: stage.resize,
     show(at, time, moving = true) {
       s = at; now = time; const dt = Math.min(0.1, Math.max(0, time - last)); last = time;
       // keyboard: types a commit by itself until someone takes over
@@ -223,9 +242,9 @@ export function createScene({ canvas, lite = false, words }) {
       // light on the traces follows the story
       const u = run.userData, head = s < 1 ? mix(3, CHIP, S(0.05, 0.9, s)) : s < 2 ? mix(CHIP, GATE, S(0.95, 1.7, s)) : mix(GATE, RACK + 6, S(2.05, 2.85, s));
       // the first run fails on its own, then goes green while you read
-      const failing = broken || (s > 1.55 && s < 1.98);
+      const failing = broken || (s > 1.55 && s < 1.86);
       u.uHead.value = head; u.uTime.value = moving ? time : 0.6; u.uBlock.value = failing ? 1 : 0;
-      gate = moving ? gate + ((failing ? 0 : S(1.95, 2.1, s)) - gate) * Math.min(1, dt * 5 + (dt === 0 ? 1 : 0)) : failing ? 0 : S(1.9, 2, s);
+      gate = moving ? gate + ((failing ? 0 : S(1.86, 1.93, s)) - gate) * Math.min(1, dt * 5 + (dt === 0 ? 1 : 0)) : failing ? 0 : S(1.86, 1.93, s);
       arm.rotation.x = gate * 1.25;
       lights.forEach((m, i) => { const on = S(1.45 + i * 0.03, 1.52 + i * 0.03, s), bad = failing && i === 4; tint.copy(bad ? red : green); m.emissive.copy(tint); m.color.copy(tint).multiplyScalar(0.5); m.emissiveIntensity = on * (bad ? 1.3 + 0.5 * Math.sin(time * 9) * (moving ? 1 : 0) : 0.9) + 0.03; });
       const flow = S(0.85, 1.05, s) * (1 - S(1.62, 1.9, s));
@@ -239,13 +258,17 @@ export function createScene({ canvas, lite = false, words }) {
       paintPhone(live || (!broken && !moving && s >= 3));
       if (moving && s > 2) { for (let i = 0; i < leds.length; i += 1) led.setColorAt(i, tint.set(broken && i % 4 === 0 ? '#ff5a3c' : '#3dff8b').multiplyScalar(0.25 + 0.75 * (Math.sin(time * (3 + (i % 7)) + i * 2.1) > -0.2))); led.instanceColor.needsUpdate = true; }
 
+      kb.keys.Enter.visible = s < 0.12; gold.visible = s >= 0.12;
+      moveKey(gold, KEY, broken && s > 1.6 && s < 2.4 ? 1.7 : s);
+      gap.open(S(3.12, 3.26, s));
+
       stage.frame(s);
       sun.target.position.set(aim.x, 0.4, aim.z); sun.position.set(aim.x - 5, 9.5, aim.z + 6);
       const away = stage.camera.position.distanceTo(aim); scene.fog.near = away + 4; scene.fog.far = away + 20;
       stage.render();
     },
     pick(x, y) {
-      if (s < 0.4) { const h = stage.ray(x, y).intersectObjects(Object.values(kb.keys), false)[0]; return h ? 'key:' + h.object.userData.code : null; }
+      if (s > -0.2 && s < 0.4) { const h = stage.ray(x, y).intersectObjects(Object.values(kb.keys), false)[0]; return h ? 'key:' + h.object.userData.code : null; }
       if (s > 1.6 && s < 2.4 && stage.ray(x, y).intersectObject(G2, true)[0]) return 'tests';
       return null;
     },
