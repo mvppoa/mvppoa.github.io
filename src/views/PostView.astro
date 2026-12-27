@@ -40,6 +40,7 @@ const { title, description, category, date } = post.data;
   published={date}
   noindex={post.data.draft}
   image={{ src: coverImage(post), width: 1200, height: 675 }}
+  markdown
   data={article(post)}
 >
   <article>

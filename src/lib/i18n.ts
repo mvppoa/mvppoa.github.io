@@ -38,7 +38,7 @@ const en = {
   menu: 'Main menu',
   switchTo: 'Português',
   nav: { blog: 'Blog', projects: 'Projects', resume: 'Resume' },
-  footer: { feed: 'RSS feed', about: 'About (in Portuguese)' },
+  footer: { feed: 'RSS feed', agents: 'For AI agents', about: 'About (in Portuguese)' },
   home: {
     rail: 'More on this site',
     blogEmpty: 'The first post is coming soon',
@@ -106,7 +106,7 @@ const pt: typeof en = {
   menu: 'Menu principal',
   switchTo: 'English',
   nav: { blog: 'Blog', projects: 'Projetos', resume: 'Currículo' },
-  footer: { feed: 'Feed RSS', about: 'Sobre' },
+  footer: { feed: 'Feed RSS', agents: 'Para agentes de IA', about: 'Sobre' },
   home: {
     rail: 'Mais neste site',
     blogEmpty: 'O primeiro post chega em breve',

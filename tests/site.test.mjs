@@ -130,6 +130,31 @@ test('the icons listed in the manifest exist', () => {
   for (const { src } of JSON.parse(read('site.webmanifest')).icons) assert.ok(existsSync(join(dist, src)), src);
 });
 
+test('agents get a Markdown version of the resume and of every post, with the same content', () => {
+  let found = 0;
+  for (const page of pages) {
+    const html = read(page);
+    const file = html.match(/type="text\/markdown" href="\/([^"]*)"/)?.[1];
+    if (!file) continue;
+    found++;
+    const text = read(file);
+    assert.match(text, /^# .+\n\n> .+\n/, file);
+    assert.ok(text.includes(html.match(/rel="canonical" href="([^"]*)"/)[1]), `${file} has no link to its page`);
+    if (file.startsWith('resume/') || file.startsWith('pt/curriculo/')) assert.equal(text.match(/^### /gm).length, 8, file);
+  }
+  assert.equal(found, pages.filter((page) => /curriculo|resume|blog\/[^/]+\/|docker/.test(page)).length);
+});
+
+test('the index for agents links only to things that exist', () => {
+  for (const file of ['llms.txt', 'pt/llms.txt']) {
+    const text = read(file);
+    assert.match(text, /^# Marcelo Fachinelli\n\n> /, file);
+    const inside = [...text.matchAll(/\]\(https:\/\/mvppoa\.github\.io\/([^)]*)\)/g)].map(([, target]) => target);
+    assert.ok(inside.some((target) => target.endsWith('.md')), file);
+    for (const target of inside) assert.ok(existsSync(join(dist, target)), `${file} links to ${target}`);
+  }
+});
+
 test('no draft is published', drafts, () => {
   const files = globSync('src/content/blog/*/*.md').filter((file) =>
     /^draft: true$/m.test(readFileSync(file, 'utf8').split(/^---$/m)[1]),

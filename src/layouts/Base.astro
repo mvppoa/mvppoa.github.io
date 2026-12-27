@@ -12,6 +12,7 @@ import {
   type Lang,
   type Section,
 } from '../lib/i18n';
+import { indexPath, markdownPath } from '../lib/markdown';
 
 interface Props {
   lang: Lang;
@@ -28,11 +29,13 @@ interface Props {
   noindex?: boolean;
   /** Picture for link previews. The language's own card when left out. */
   image?: { src: string; width: number; height: number };
+  /** Whether lib/markdown.ts also makes a Markdown version of this page. */
+  markdown?: boolean;
   /** schema.org description of the page, from lib/structured-data.ts. */
   data?: object;
 }
 
-const { lang, title, path, translation, section, published, noindex = false, data } = Astro.props;
+const { lang, title, path, translation, section, published, noindex = false, markdown = false, data } = Astro.props;
 const t = strings[lang];
 const other = otherLang(lang);
 const description = Astro.props.description ?? t.siteDescription;
@@ -75,6 +78,8 @@ const sections: Section[] = ['blog', 'projects', 'resume'];
       title="Marcelo Fachinelli"
       href={paths.feed[lang]}
     />
+    <link rel="describedby" type="text/plain" href={indexPath[lang]} />
+    {path && markdown && <link rel="alternate" type="text/markdown" href={markdownPath(path)} />}
     <meta property="og:title" content={title ?? pageTitle} />
     <meta property="og:site_name" content="Marcelo Fachinelli" />
     <meta property="og:description" content={description} />
@@ -116,6 +121,7 @@ const sections: Section[] = ['blog', 'projects', 'resume'];
         <a href={links.github}>GitHub</a>
         <a href={links.linkedin}>LinkedIn</a>
         <a href={paths.feed[lang]}>{t.footer.feed}</a>
+        <a href={indexPath[lang]}>{t.footer.agents}</a>
         <a href="/sobre/" hreflang="pt-BR">{t.footer.about}</a>
       </div>
     </footer>

@@ -54,6 +54,12 @@ path if the script can't find it.
 - `src/lib/structured-data.ts` describes the person, the site and the posts to search engines, with facts taken
   from `src/lib/resume.ts`.
 
+## For AI agents
+
+`/llms.txt` and `/pt/llms.txt` say who Marcelo is and link to Markdown versions of the resume and every post,
+such as `/resume/index.md`. `src/lib/markdown.ts` builds them all from the same text the pages use, so there is
+nothing to update by hand. The format is described at [llmstxt.org](https://llmstxt.org).
+
 ## The 3D scenes on the home page
 
 - `src/lib/scenes.ts` has all the text, in both languages. `src/views/Scenes.astro` is the page part.
