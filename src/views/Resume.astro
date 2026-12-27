@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { links, otherLang, paths, strings, type Lang } from '../lib/i18n';
 import { education, formatMonth, languages, profile, roles, skills, type SkillId } from '../lib/resume';
+import { profilePage } from '../lib/structured-data';
 import '../styles/resume.css';
 
 interface Props {
@@ -15,11 +16,12 @@ const ids = Object.keys(skills) as SkillId[];
 
 <Base
   lang={lang}
-  title={t.title}
-  description={profile.headline[lang]}
+  title={t.seo.title}
+  description={t.seo.description}
   path={paths.resume[lang]}
   translation={paths.resume[otherLang(lang)]}
   section="resume"
+  data={profilePage(lang)}
 >
   <div class="resume">
     <header class="page-head">

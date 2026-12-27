@@ -44,6 +44,16 @@ The text is in `src/lib/resume.ts`, in both languages. After a change, run `npm 
 commit the two PDFs in `public/`. It prints the resume pages with Chrome, so set `CHROME` to its
 path if the script can't find it.
 
+## Icons, link previews and search
+
+- `public/favicon.svg` is the source of every icon. After a change, run `npm run icons`.
+- `npm run share-images` takes the link preview pictures, `public/og-en.jpg` and `public/og-pt.jpg`, from the
+  first 3D scene. A post uses its own cover instead, which the build draws as `/covers/<folder>.png`.
+- The titles and descriptions search engines show are the `seo` texts in `src/lib/i18n.ts`. A post uses its own
+  `title` and `description`.
+- `src/lib/structured-data.ts` describes the person, the site and the posts to search engines, with facts taken
+  from `src/lib/resume.ts`.
+
 ## The 3D scenes on the home page
 
 - `src/lib/scenes.ts` has all the text, in both languages. `src/views/Scenes.astro` is the page part.

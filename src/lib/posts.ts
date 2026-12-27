@@ -10,6 +10,9 @@ export const langOf = (post: Post) => post.id.split('/')[1] as Lang;
 export const urlOf = (post: Post) =>
   post.data.path ?? `${paths.blog[langOf(post)]}${slugOf(post)}/`;
 
+/** The cover as a picture file, for link previews and search results. */
+export const coverImage = (post: Post) => `/covers/${slugOf(post)}.png`;
+
 export const minutesToRead = (post: Post) =>
   Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
 

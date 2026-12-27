@@ -99,6 +99,37 @@ test('the sitemap lists the canonical address of every indexed page', drafts, ()
   assert.deepEqual(listed.sort(), canonical.sort());
 });
 
+test('every page has its own title and description, and a preview picture that exists', drafts, () => {
+  const seen = new Set();
+  for (const page of pages) {
+    const html = read(page);
+    const image = html.match(/property="og:image" content="https:\/\/mvppoa\.github\.io([^"]*)"/)[1];
+    assert.ok(existsSync(join(dist, image)), `${page} shows ${image}`);
+    if (html.includes('name="robots" content="noindex"')) continue;
+    for (const [, text] of [html.match(/<title>([^<]*)</), html.match(/name="description" content="([^"]*)"/)]) {
+      assert.ok(text && !seen.has(text), `${page} repeats "${text}"`);
+      seen.add(text);
+    }
+  }
+});
+
+test('the structured data describes the site, the person and each post', () => {
+  const data = (page) => JSON.parse(read(page).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const page of ['index.html', 'pt/index.html']) assert.equal(data(page)['@type'], 'WebSite', page);
+  for (const page of ['resume/index.html', 'pt/curriculo/index.html']) {
+    assert.equal(data(page)['@type'], 'ProfilePage', page);
+    assert.equal(data(page).mainEntity.name, 'Marcelo Fachinelli', page);
+  }
+  const post = data(dockerPost);
+  assert.equal(post['@type'], 'BlogPosting');
+  assert.equal(post.url, `https://mvppoa.github.io/${dockerPost}`);
+  assert.ok(existsSync(join(dist, new URL(post.image).pathname)));
+});
+
+test('the icons listed in the manifest exist', () => {
+  for (const { src } of JSON.parse(read('site.webmanifest')).icons) assert.ok(existsSync(join(dist, src)), src);
+});
+
 test('no draft is published', drafts, () => {
   const files = globSync('src/content/blog/*/*.md').filter((file) =>
     /^draft: true$/m.test(readFileSync(file, 'utf8').split(/^---$/m)[1]),
