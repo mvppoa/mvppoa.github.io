@@ -38,6 +38,16 @@ The text starts here. The page adds the title, the subtitle and the byline.
 A draft never reaches the public site. `SHOW_DRAFTS=1 npm run build` builds one with drafts,
 for checking only. This repository is public, though, so anyone can read a draft here.
 
+## The 3D scenes on the home page
+
+- `src/lib/scenes.ts` has all the text, in both languages. `src/views/Scenes.astro` is the page part.
+- `src/scenes/home.js` turns the scroll position into a moment `s` of each scene's story. It loads a
+  scene when it comes near and draws it only while it is visible.
+- `src/scenes/{machine,kitchen,dig}/scene.js` each export `createScene()`. Its `show(s, seconds, moving)`
+  draws one moment, where `s` counts the chapters from 0. Everything is built in code, with no model files.
+- Phones get lighter scenes. With reduced motion the scenes change only as you scroll. Without WebGL
+  or JavaScript the text stays and the pictures don't.
+
 ## Addresses that must not change
 
 These come from the 2018 site, and `npm test` checks them:

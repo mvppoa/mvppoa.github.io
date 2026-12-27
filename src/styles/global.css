@@ -150,7 +150,7 @@ a {
   }
 }
 
-/* Home: a tiled wall, and the rail where order tickets hang */
+/* Home: under the scenes (scenes.css), the rail where order tickets hang on a tiled wall */
 
 .kitchen {
   background-color: var(--cobalt);
@@ -159,26 +159,7 @@ a {
     linear-gradient(90deg, rgb(255 255 255 / 0.13) 2px, transparent 2px);
   background-size: 5.5rem 5.5rem;
   background-position: center top;
-  padding-bottom: 4rem;
-}
-
-.wall {
-  color: #fff;
-  padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 6vw, 5rem);
-}
-
-.wall h1 {
-  font-size: clamp(3rem, 10.5vw, 8.5rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-}
-
-.wall p {
-  max-width: 34rem;
-  margin-top: 1.5rem;
-  font-size: clamp(1.15rem, 2vw, 1.4rem);
-  line-height: 1.45;
+  padding-block: 4rem;
 }
 
 .pass {
