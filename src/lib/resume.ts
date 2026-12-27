@@ -47,8 +47,8 @@ export const profile = {
       pt: 'Construo sistemas de backend que precisam continuar rápidos sob pressão e agentes de IA que ajudam engenheiros a trabalhar neles. Na VIOOH, escalo serviços para suportar um grande volume de transações.',
     },
     {
-      en: 'I have been shipping production software since 2006, from payments, music royalties and logistics in Brazil to high-frequency trading and advertising platforms in the UK.',
-      pt: 'Coloco software em produção desde 2006: de pagamentos, royalties de música e logística no Brasil a negociação de alta frequência e plataformas de publicidade no Reino Unido.',
+      en: 'I have been shipping production software since 2006, from payments, music royalties and logistics in Brazil to high-frequency trading and a digital out-of-home marketplace in the UK.',
+      pt: 'Coloco software em produção desde 2006: de pagamentos, royalties de música e logística no Brasil a negociação de alta frequência e um marketplace de mídia digital out-of-home no Reino Unido.',
     },
     {
       en: 'That experience shapes how I use AI. Agents get clear limits, their output is checked before anyone relies on it, and people make the final decisions.',
@@ -65,8 +65,8 @@ export const roles: Role[] = [
     place: { en: 'London, UK', pt: 'Londres, Reino Unido' },
     start: '2023-02',
     summary: {
-      en: 'A programmatic platform for digital out-of-home advertising. I scale its services to support a high volume of transactions and stay fast and stable.',
-      pt: 'Plataforma programática de publicidade digital em espaços públicos. Escalo os serviços para suportar um grande volume de transações e continuar rápidos e estáveis.',
+      en: 'A programmatic digital out-of-home (DOOH) marketplace. I scale its services to support a high volume of transactions and stay fast and stable.',
+      pt: 'Marketplace programático de mídia digital out-of-home (DOOH). Escalo os serviços para suportar um grande volume de transações e continuar rápidos e estáveis.',
     },
     points: [
       {
