@@ -10,11 +10,11 @@ import { laptop, MONO, paintTerminal, screen } from '../shared/screens.js';
 const COMMITS = ['8330cd6 Publish the introduction', '88c13be Rebuild with Astro', '09ab45e Alterada página about', '1910f4d Página mvppoa', '0273e99 Update README.md'];
 const LEVEL = [0, -3.9, -8.9, -13.9, -18.9];
 const SHOTS = [
-  { from: V(0.9, 2.5, 9.6), to: V(0.3, 0.72, -0.6), wide: 0.17, tall: -0.17, fit: 1.05 },
-  { from: V(-1.4, LEVEL[1] + 0.9, 8.4), to: V(0, LEVEL[1], 0), wide: 0.19, tall: 0.2, fit: 1.2 },
-  { from: V(1.8, LEVEL[2] + 1.6, 8.6), to: V(0, LEVEL[2] - 0.1, 0), wide: 0.19, tall: 0.2, fit: 1.22 },
-  { from: V(-0.8, LEVEL[3] + 0.5, 8.6), to: V(0, LEVEL[3] - 0.05, 0), wide: 0.18, tall: 0.2, fit: 1.4, fitTall: 1.75 },
-  { from: V(-1.3, LEVEL[4] + 0.9, 7.6), to: V(0, LEVEL[4] + 0.2, 0.2), wide: 0.19, tall: 0.18, fit: 1.3 },
+  { from: V(0.4, 2.5, 9.6), to: V(0.3, 0.72, -0.6), wide: 0.17, tall: -0.17, fit: 1.05 },
+  { from: V(0.4, LEVEL[1] + 0.9, 8.4), to: V(0, LEVEL[1], 0), wide: 0.19, tall: 0.2, fit: 1.2 },
+  { from: V(0.4, LEVEL[2] + 1.6, 8.6), to: V(0, LEVEL[2] - 0.1, 0), wide: 0.19, tall: 0.2, fit: 1.22 },
+  { from: V(0.4, LEVEL[3] + 0.5, 8.6), to: V(0, LEVEL[3] - 0.05, 0), wide: 0.18, tall: 0.2, fit: 1.4, fitTall: 1.75 },
+  { from: V(0.4, LEVEL[4] + 0.9, 7.6), to: V(0, LEVEL[4] + 0.2, 0.2), wide: 0.19, tall: 0.18, fit: 1.3 },
 ];
 const std = (color, roughness = 0.9, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 

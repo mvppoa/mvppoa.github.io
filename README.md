@@ -53,6 +53,9 @@ path if the script can't find it.
   scene when it comes near and draws it only while it is visible.
 - `src/scenes/{machine,kitchen,dig}/scene.js` each export `createScene()`. Its `show(s, seconds, moving)`
   draws one moment, where `s` counts the chapters from 0. Everything is built in code, with no model files.
+- Scrolling down only ever moves a scene one way: down the board, down the kitchen's three levels, down the
+  dig. Keep the camera positions in `SHOTS` in that order. Visitors can also drag a scene with the mouse, or
+  use the handle on the right.
 - Phones get lighter scenes. With reduced motion the scenes change only as you scroll. Without WebGL
   or JavaScript the text stays and the pictures don't.
 

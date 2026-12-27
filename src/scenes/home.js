@@ -39,6 +39,7 @@ function target({ stops }) {
 const near = (w, screens) => scrollY + innerHeight * (1 + screens) > w.top && scrollY - innerHeight * screens < w.bottom;
 
 // ---------- drawing ----------
+// Resizing empties the canvas, so whoever calls this draws again before the browser paints.
 function fit(w) { w.scene.resize(w.view.clientWidth, w.view.clientHeight, w.ratio); }
 async function load(w) {
   if (w.loading || w.el.classList.contains('flat')) return;
@@ -69,6 +70,7 @@ function draw(w, time) {
   const tall = innerWidth / innerHeight < 1.05;
   w.sections.forEach((s, i) => { const t = s.querySelector('.slip'); if (t) t.style.opacity = tall ? Math.min(1, Math.max(0, (0.42 - Math.abs(w.at - i)) * 7)) : ''; });
 }
+function refit(w) { if (w.scene) { fit(w); draw(w, calm.matches ? 0 : last / 1000); } }
 function tick(ms) {
   raf = requestAnimationFrame(tick);
   const dt = Math.min(0.1, (ms - last) / 1000);
@@ -86,7 +88,7 @@ function tick(ms) {
     // a slow device gets fewer pixels, not fewer frames
     w.frames++; w.slow += dt;
     if (w.frames >= 45) {
-      if (w.slow / w.frames > 0.024 && w.ratio > 0.8) { w.ratio = Math.max(0.8, w.ratio * 0.82); fit(w); }
+      if (w.slow / w.frames > 0.024 && w.ratio > 0.8) { w.ratio = Math.max(0.8, w.ratio * 0.82); fit(w); draw(w, ms / 1000); }
       w.frames = w.slow = 0;
     }
   }
@@ -97,15 +99,66 @@ function stop() { cancelAnimationFrame(raf); raf = 0; }
 // ---------- hands on ----------
 const sway = { x: 0, y: 0 };
 const under = (e) => { const w = worlds.find((q) => q.scene && q.view.getBoundingClientRect().top <= e.clientY && q.view.getBoundingClientRect().bottom > e.clientY); return w && { w, x: e.clientX, y: e.clientY - w.view.getBoundingClientRect().top }; };
+const OFF = 'a,button,input,summary,.slip,.site-header,.rail';
+
+// ---------- moving by drag ----------
+// Hold the mouse anywhere on a scene and pull it up, or move the handle at the edge. Touch already scrolls.
+const DRAG = 2.4; // a scene is several screens long, so the page moves further than the hand
+const rail = $('#rail'), scenesEl = $('#scenes');
+let drag = null, glide = 0, justDragged = false;
+const range = () => [scenesEl.offsetTop, scenesEl.offsetTop + scenesEl.offsetHeight - innerHeight];
+const jump = (top) => scrollTo({ top, behavior: 'instant' });
+function syncRail() {
+  const [a, b] = range(), k = (scrollY - a) / (b - a);
+  rail.hidden = !raf || k > 1.02;
+  if (document.activeElement !== rail || !rail.matches(':active')) rail.value = Math.round(k * 1000);
+}
+rail.addEventListener('input', () => { const [a, b] = range(); cancelAnimationFrame(glide); jump(a + (rail.value / 1000) * (b - a)); });
+addEventListener('scroll', syncRail, { passive: true });
+addEventListener('pointerdown', (e) => {
+  cancelAnimationFrame(glide);
+  justDragged = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !raf || !e.target.closest('.world') || e.target.closest(OFF)) return;
+  drag = { y: e.clientY, from: scrollY, moved: false, speed: 0, lastY: e.clientY, lastT: e.timeStamp };
+});
+// pressing on a scene must not start a text selection
+scenesEl.addEventListener('mousedown', (e) => { if (drag) { e.preventDefault(); document.activeElement?.blur(); } });
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (!(e.buttons & 1)) { drop(); return; }
+  if (!drag.moved && Math.abs(e.clientY - drag.y) < 6) return;
+  drag.moved = true;
+  root.style.cursor = 'grabbing';
+  const dt = Math.max(1, e.timeStamp - drag.lastT);
+  drag.speed += (((drag.lastY - e.clientY) * DRAG) / dt - drag.speed) * 0.4; // pixels per ms
+  drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+  jump(drag.from + (drag.y - e.clientY) * DRAG);
+});
+function drop(e) {
+  if (!drag) return;
+  const { moved, lastT } = drag;
+  let { speed } = drag, then = performance.now();
+  drag = null;
+  root.style.cursor = '';
+  justDragged = moved;
+  if (!moved || calm.matches || !e || e.timeStamp - lastT > 80) return;
+  const slide = (t) => { const dt = Math.min(40, t - then); then = t; scrollBy({ top: speed * dt, behavior: 'instant' }); speed *= Math.exp(-dt / 260); if (Math.abs(speed) > 0.04) glide = requestAnimationFrame(slide); };
+  glide = requestAnimationFrame(slide);
+}
+addEventListener('pointerup', drop);
+addEventListener('pointercancel', () => drop());
+addEventListener('blur', () => drop());
+addEventListener('wheel', () => cancelAnimationFrame(glide), { passive: true });
+
 addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') { sway.x = (e.clientX / innerWidth) * 2 - 1; sway.y = (e.clientY / innerHeight) * 2 - 1; }
-  if (!raf || calm.matches) return;
-  const free = !e.target.closest?.('a,button,.slip,.site-header'), u = free && under(e);
+  if (!raf || calm.matches || drag?.moved) return;
+  const free = !e.target.closest?.(OFF), u = free && under(e);
   if (u) u.w.scene.rub?.(u.x, u.y);
-  if (e.pointerType === 'mouse') root.style.cursor = u && u.w.scene.pick(u.x, u.y) ? 'pointer' : '';
+  if (e.pointerType === 'mouse') root.style.cursor = !u ? '' : u.w.scene.pick(u.x, u.y) ? 'pointer' : 'grab';
 });
 addEventListener('click', (e) => {
-  if (!raf || calm.matches || e.target.closest('a,button,.slip,.site-header')) return;
+  if (justDragged || !raf || calm.matches || e.target.closest(OFF)) return;
   const u = under(e), hit = u && u.w.scene.pick(u.x, u.y);
   if (!hit) return;
   if (hit === 'tests') toggleTest(); else if (hit === 'terminal') $('#cmd').focus(); else u.w.scene.poke(hit);
@@ -145,13 +198,14 @@ $('#shell').addEventListener('submit', (e) => { e.preventDefault(); runCommand($
 all('[data-cmd]').forEach((b) => b.addEventListener('click', () => runCommand(b.dataset.cmd)));
 
 // ---------- surroundings ----------
-const sizes = new ResizeObserver(() => { measure(); for (const w of worlds) if (w.scene) { fit(w); w.drawn = -1; } });
+const sizes = new ResizeObserver(() => { measure(); for (const w of worlds) refit(w); });
 sizes.observe($('#scenes'));
-addEventListener('resize', () => { measure(); for (const w of worlds) if (w.scene && raf) { fit(w); w.drawn = -1; } });
+addEventListener('resize', () => { measure(); for (const w of worlds) refit(w); });
 document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
 if (document.createElement('canvas').getContext('webgl2')) {
   measure();
   for (const w of worlds) w.at = target(w);
   start();
+  syncRail();
 } else for (const w of worlds) w.el.classList.add('flat');

@@ -13,7 +13,7 @@ const { lang } = Astro.props;
 const t = strings[lang];
 const posts = await getPosts(lang);
 
-const tickets = [
+const modules = [
   { key: 'blog', title: posts[0]?.data.title ?? t.home.blogEmpty, note: t.home.blogNote },
   { key: 'projects', title: t.home.projectsTitle, note: t.home.projectsNote },
   { key: 'resume', title: t.home.resumeTitle, note: t.home.resumeNote },
@@ -22,22 +22,20 @@ const tickets = [
 
 <Base lang={lang} path={paths.home[lang]} translation={paths.home[otherLang(lang)]}>
   <Scenes lang={lang} />
-  <div class="kitchen">
-    <section class="pass" aria-label={t.home.rail}>
-      <div class="wrap">
-        {
-          tickets.map(({ key, title, note }) => (
-            <a class="ticket" href={paths[key][lang]}>
-              <span class="ticket-head">{t.nav[key]}</span>
-              <strong>{title}</strong>
-              <span>{note}</span>
-              <span class="ticket-open">{t.home.open[key]}</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-  </div>
+  <section class="board" aria-label={t.home.rail}>
+    <div class="wrap">
+      {
+        modules.map(({ key, title, note }) => (
+          <a class="module" href={paths[key][lang]}>
+            <span class="module-name">{t.nav[key]}</span>
+            <strong>{title}</strong>
+            <span>{note}</span>
+            <span class="module-open">{t.home.open[key]}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
   {
     posts.length > 0 && (
       <section class="wrap latest">

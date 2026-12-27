@@ -12,8 +12,8 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { machine, kitchen, dig, now, script } = scenes[lang];
-const viooh = findRole('viooh'), lseg = findRole('lseg');
+const { machine, kitchen, dig, now, rail, script } = scenes[lang];
+const viooh = findRole('viooh');
 const span = (layer: Layer) => years(layers[layer], now);
 const words = { ...script, dig: { years: (['slab', 'containers', 'fossil', 'bedrock'] as const).map(span) } };
 const [beforeCode, code, afterCode] = dig.lead.split(/[{}]/);
@@ -25,6 +25,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
   document.documentElement.classList.add('js');
 </script>
 <div class="scenes" id="scenes" data-words={JSON.stringify(words)}>
+  <input class="rail" id="rail" type="range" min="0" max="1000" value="0" aria-label={rail} title={rail} hidden />
   <div class="world" data-scene="machine">
     <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
     <section id="machine">
@@ -68,7 +69,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         <article class="slip">
           <h2>{machine.ship.title}</h2>
           <p>{machine.ship.text}</p>
-          <WorkNote lang={lang} role={lseg} />
+          <WorkNote lang={lang} role={viooh} />
           <p class="go"><a class="cta" href="#kitchen">{machine.ship.next}</a> <a href={links.source}>{machine.ship.source}</a></p>
         </article>
       </div>

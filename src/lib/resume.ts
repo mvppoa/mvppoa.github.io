@@ -43,8 +43,8 @@ export const profile = {
   place: { en: 'England, United Kingdom', pt: 'Inglaterra, Reino Unido' },
   summary: [
     {
-      en: 'I build backend systems that have to stay fast under pressure, and AI agents that help engineers work on them.',
-      pt: 'Construo sistemas de backend que precisam continuar rápidos sob pressão e agentes de IA que ajudam engenheiros a trabalhar neles.',
+      en: 'I build backend systems that have to stay fast under pressure, and AI agents that help engineers work on them. At VIOOH, I scale services to support a high volume of transactions.',
+      pt: 'Construo sistemas de backend que precisam continuar rápidos sob pressão e agentes de IA que ajudam engenheiros a trabalhar neles. Na VIOOH, escalo serviços para suportar um grande volume de transações.',
     },
     {
       en: 'I have been shipping production software since 2006, from payments, music royalties and logistics in Brazil to high-frequency trading and advertising platforms in the UK.',
@@ -65,8 +65,8 @@ export const roles: Role[] = [
     place: { en: 'London, UK', pt: 'Londres, Reino Unido' },
     start: '2023-02',
     summary: {
-      en: 'A programmatic platform for digital out-of-home advertising, where services have to stay fast and stable under heavy traffic.',
-      pt: 'Plataforma programática de publicidade digital em espaços públicos, em que os serviços precisam continuar rápidos e estáveis com tráfego intenso.',
+      en: 'A programmatic platform for digital out-of-home advertising. I scale its services to support a high volume of transactions and stay fast and stable.',
+      pt: 'Plataforma programática de publicidade digital em espaços públicos. Escalo os serviços para suportar um grande volume de transações e continuar rápidos e estáveis.',
     },
     points: [
       {

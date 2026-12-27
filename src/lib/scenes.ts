@@ -30,6 +30,7 @@ const en = {
   now: 'now',
   atWork: 'At work',
   onResume: 'See it on the resume',
+  rail: 'Drag to move through the scenes',
   machine: {
     title: 'I take software from keypress to production',
     lead: "I'm Marcelo, a software engineer who ships with AI. Follow one change across the board: typed, drafted by a model, checked by the tests, shipped.",
@@ -39,7 +40,7 @@ const en = {
     jumpKitchen: 'the kitchen',
     jumpDig: 'my career',
     or: 'or',
-    hint: 'These keys work. Press some.',
+    hint: 'Press some keys, or drag up to move on.',
     draft: {
       title: 'The model writes a draft',
       text: [
@@ -163,6 +164,7 @@ const pt: typeof en = {
   now: 'hoje',
   atWork: 'No trabalho',
   onResume: 'Ver no currículo',
+  rail: 'Arraste para percorrer as cenas',
   machine: {
     title: 'Eu levo software da tecla à produção',
     lead: 'Sou o Marcelo, engenheiro de software que entrega com IA. Siga uma mudança pela placa: digitada, rascunhada por um modelo, conferida pelos testes e entregue.',
@@ -172,7 +174,7 @@ const pt: typeof en = {
     jumpKitchen: 'a cozinha',
     jumpDig: 'a minha carreira',
     or: 'ou',
-    hint: 'Estas teclas funcionam. Aperte algumas.',
+    hint: 'Aperte teclas ou arraste para cima.',
     draft: {
       title: 'O modelo escreve um rascunho',
       text: [
