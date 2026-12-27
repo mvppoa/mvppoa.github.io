@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mats, mesh, rnd, smoke, azulejo, canvas as paint } from '../kitchen/props.js';
+import { oldKeyboard } from './keyboard.js';
 import { createStage, V, S, clamp, mix } from '../shared/stage.js';
 import { goldKey, moveKey } from '../shared/key.js';
 import { laptop, MONO, paintTerminal, screen } from '../shared/screens.js';
@@ -15,10 +16,10 @@ const SHOTS = [
   { from: V(0.4, LEVEL[1] + 0.9, 8.4), to: V(0, LEVEL[1], 0), wide: 0.19, tall: 0.2, fit: 1.2 },
   { from: V(0.4, LEVEL[2] + 1.6, 8.6), to: V(0, LEVEL[2] - 0.1, 0), wide: 0.19, tall: 0.2, fit: 1.22 },
   { from: V(0.4, LEVEL[3] + 0.5, 8.6), to: V(0, LEVEL[3] - 0.05, 0), wide: 0.18, tall: 0.2, fit: 1.4, fitTall: 1.75 },
-  { from: V(0.4, LEVEL[4] + 0.9, 7.6), to: V(0, LEVEL[4] + 0.2, 0.2), wide: 0.19, tall: 0.18, fit: 1.3 },
+  { from: V(0.4, LEVEL[4] + 2.6, 7.4), to: V(0, LEVEL[4] - 0.05, 0.3), wide: 0.19, tall: 0.33, fit: 1.5, fitTall: 1.3 },
 ];
 const ENTER = { from: V(0.4, 8.5, 9), to: V(0.3, 0.4, -0.4), wide: 0, tall: 0, fit: 1.1 };
-// The gold key falls through every layer, and ends up in the keyboard of the oldest computer.
+// The gold key falls through every layer. createScene adds the end: the gap in the keyboard of the oldest computer.
 const KEY = [
   { s: -0.85, at: V(0.3, 8, 1.5), turn: [0.4, 0.3, 0] },
   { s: -0.12, at: V(1.9, 0.28, -0.35), turn: [0, -0.2, 0], spin: 2 },
@@ -29,8 +30,6 @@ const KEY = [
   { s: 2.1, at: V(-0.5, LEVEL[2] + 1.62, -0.3), turn: [0.1, -0.2, -0.13] },
   { s: 2.9, at: V(0.8, LEVEL[3] + 1.02, -0.25), turn: [0.3, 0, -0.3], out: 2.2, spin: 2 },
   { s: 3.1, at: V(0.8, LEVEL[3] + 1.02, -0.25), turn: [0.3, 0, -0.3] },
-  { s: 3.92, at: V(1.28, LEVEL[4] - 0.42, 1.22), turn: [0.14, -0.1, 0.05], size: 0.42, out: 1.6, spin: 2 },
-  { s: 9, at: V(1.28, LEVEL[4] - 0.42, 1.22), turn: [0.14, -0.1, 0.05], size: 0.42 },
 ];
 const std = (color, roughness = 0.9, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 
@@ -173,12 +172,8 @@ function oldComputer(tex) {
   const s = mesh(g, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0.66, 0.735, G); s.castShadow = s.receiveShadow = false;
   mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20), dark, 1.25, -0.48, 0.71, G).rotation.x = Math.PI / 2;
   mesh(new THREE.BoxGeometry(0.5, 0.05, 0.03), dark, -1.05, -0.48, 0.71, G);
-  const K = new THREE.Group(); K.position.set(0.05, -0.92, 1.45); K.rotation.x = 0.16; G.add(K);
-  mesh(new RoundedBoxGeometry(3, 0.18, 1.05, 4, 0.07), beige, 0, 0, 0, K);
-  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.17, 0.12, 0.17, 2, 0.035), std('#8a7f68', 0.5), 52), o = new THREE.Object3D();
-  for (let i = 0; i < 52; i++) { o.position.set((i % 13 - 6) * 0.205 + (Math.floor(i / 13) % 2) * 0.05, 0.13, (Math.floor(i / 13) - 1.5) * 0.205 - 0.03); o.updateMatrix(); keys.setMatrixAt(i, o.matrix); }
-  keys.castShadow = true; K.add(keys);
-  return G;
+  const { K, slot } = oldKeyboard(); K.position.set(0.05, -0.74, 1.7); K.rotation.x = 0.27; G.add(K);
+  return { G, slot };
 }
 function keycap(char, color) {
   const g = new RoundedBoxGeometry(0.46, 0.34, 0.46, 3, 0.06), p = g.attributes.position;
@@ -265,7 +260,7 @@ export function createScene({ canvas, lite = false, words }) {
   CAPS.forEach(([ch, x, y], i) => { const k = keycap(ch, ['#f4efe2', '#d8321c', '#2148b8'][i % 3]); k.position.set(x, y, face(x, y) + 0.12); k.rotation.set(1.15 + rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.6, 0.6)); scene.add(k); });
   [['#22335f', -2.9, -9.9, 0.4], ['#c5361f', 3, -10.3, -0.5], ['#2b2b30', 2.8, -14.95, 0.3]].forEach(([col, x, y, r]) => { const f = floppy(col); f.position.set(x, y, face(x, y) + 0.1); f.rotation.set(-0.25, 0.15, r); scene.add(f); });
 
-  const SIGNS = [[0.55, 1.62, 0.78], [1.35, 1.55, 0.78], [-1.5, 1.5, 0.78], [1.4, 1.95, 0.5]]; // x, height above the find, size
+  const SIGNS = [[0.55, 1.62, 0.78], [1.35, 1.55, 0.78], [-1.5, 1.5, 0.78], [1.75, 2.1, 0.5]]; // x, height above the find, size
   words.years.forEach((text, i) => { const [x, y, size] = SIGNS[i], b = sign(text); b.position.set(x, LEVEL[i + 1] + y, 0.95); b.scale.setScalar(size); b.rotation.set(0, -0.05, i % 2 ? 0.03 : -0.03); scene.add(b); });
 
   const find = slab(); find.G.position.set(0, LEVEL[1], -0.12); scene.add(find.G);
@@ -275,13 +270,18 @@ export function createScene({ canvas, lite = false, words }) {
     if (name === 'queue' || name === 'database') k.children.at(-1).material.color.set('#22335f');
   }
   const bones = fossil(); bones.position.set(-0.05, LEVEL[3], -0.42); bones.scale.setScalar(0.9); scene.add(bones);
-  const term = screen(768, 528), crt = oldComputer(term.tex); crt.position.set(0, LEVEL[4] + 0.25, -0.35); crt.rotation.set(-0.04, -0.1, 0.05); scene.add(crt);
-  const ledge = mesh(new RoundedBoxGeometry(5.2, 1.2, 3.2, 4, 0.3), std('#4d4658', 1), 0, LEVEL[4] - 1.42, 0.45, scene);
+  const term = screen(768, 528), { G: crt, slot } = oldComputer(term.tex); crt.position.set(0, LEVEL[4] + 0.25, -0.35); crt.rotation.set(-0.04, -0.1, 0.05); scene.add(crt);
+  const ledge = mesh(new RoundedBoxGeometry(5.2, 1.2, 3.8, 4, 0.3), std('#4d4658', 1), 0, LEVEL[4] - 1.42, 0.75, scene);
   const phosphor = new THREE.PointLight('#5dff8c', 0, 7, 1.5); phosphor.position.set(-0.1, LEVEL[4] + 0.9, 2); scene.add(phosphor);
 
-  const gold = goldKey(); scene.add(gold);
+  const gold = goldKey(), SIZE = 0.41, home = V(0, 0, 0), up = V(0, 1, 0); scene.add(gold);
+  crt.updateMatrixWorld(true);
+  const facing = slot.getWorldQuaternion(new THREE.Quaternion()), turn = new THREE.Euler().setFromQuaternion(facing).toArray().slice(0, 3);
+  up.applyQuaternion(facing); slot.getWorldPosition(home).addScaledVector(up, 0.095);
+  const over = home.clone().addScaledVector(up, 0.75); // it lines up above the gap, then drops in
+  const stops = [...KEY, { s: 3.78, at: over, turn, size: SIZE, out: 1.6, spin: 2 }, { s: 3.94, at: home, turn, size: SIZE }, { s: 9, at: home, turn, size: SIZE }];
   const dust = smoke(lite ? 14 : 24, '#d59a5c', 1.7, 1.1); scene.add(dust);
-  let puff = -9, now = 0, s = 0, lines = ['> hello, world', '', '> _'];
+  let puff = -9, pressed = -9, now = 0, s = 0, lines = ['> hello, world', '', '> _'];
   const paintNow = () => term.draw(lines.join('\n'), (g, w, h) => paintTerminal(g, w, h, lines, { size: 0.082 }));
   paintNow();
   const touch = V(0, 0, 0);
@@ -300,7 +300,8 @@ export function createScene({ canvas, lite = false, words }) {
       const u = dust.material.uniforms;
       u.t.value = time * 3; u.at.value.copy(tool.position); u.amt.value = Math.max(clamp(1 - (time - puff) / 0.8) * (time - puff >= 0 ? 1 : 0), Math.sin(sweep * Math.PI) * 0.8) * 0.3; dust.visible = u.amt.value > 0.01;
       if (moving) crt.children[3].material.color.setScalar(0.96 + 0.04 * Math.sin(time * 31));
-      moveKey(gold, KEY, s);
+      moveKey(gold, stops, s);
+      if (moving && s > 3.94) gold.position.addScaledVector(up, -0.045 * Math.sin(clamp((time - pressed) / 0.22) * Math.PI)); // it still works
       stage.frame(s);
       sun.intensity = 3.4 * mix(1, 0.62, deep);
       sun.target.position.set(0, aim.y, 0); sun.position.set(-7, aim.y + 6.5, 8);
@@ -322,7 +323,7 @@ export function createScene({ canvas, lite = false, words }) {
       return true;
     },
     poke() {},
-    print(text) { lines = text; paintNow(); },
+    print(text) { lines = text; pressed = now; paintNow(); },
     anchor(name) {
       const u = bones.userData, v = name === 'head' ? u.head.position : u[name];
       return stage.project(V(0, name === 'head' ? 0.35 : 0, 0).add(v).multiplyScalar(0.9).add(bones.position));
