@@ -5,7 +5,7 @@ category: ai
 date: 2026-12-27
 ---
 
-I'm Marcelo Fachinelli. I started shipping production software in 2006, at a company in the Porto Alegre area of Brazil that built payment systems. I worked on a server for ISO 8583, a message format used for card transactions, and on a parking system that ran on card terminals.
+I'm Marcelo Fachinelli. I started shipping production software in 2006, at a company in the Porto Alegre area of Brazil that made software for credit card machines. I worked on a server for ISO 8583, a message format used for card transactions, and on a parking system that ran on card terminals.
 
 Since then I've worked on music royalties, parcel tracking and gateways for high-frequency trading at London Stock Exchange Group. Part of that last job was deciding which processor core a piece of work should run on, so it stayed close to its memory. Today I scale services at VIOOH, a programmatic digital out-of-home (DOOH) marketplace, so they can take a high volume of transactions and stay fast.
 
