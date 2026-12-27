@@ -184,6 +184,22 @@ body:has(.scenes) .site-header {
 .json li b::before { content: '"'; }
 .json li b::after { content: '":'; }
 
+/* Roles from the resume: one open at a time in each layer. */
+.finds details { border-top: 1px solid var(--rule, #d8d3c2); }
+.finds details:last-child { border-bottom: 1px solid var(--rule, #d8d3c2); margin-bottom: 0.8rem; }
+.finds summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 44px; padding: 0.35rem 0; cursor: pointer; list-style: none; font: 700 1.0625rem/1.2 var(--display); }
+.finds summary::-webkit-details-marker { display: none; }
+.finds summary span { flex: none; font-weight: 500; font-size: 0.92rem; }
+.finds summary::after { content: '+'; flex: none; width: 0.7em; text-align: center; font-size: 1.3rem; line-height: 1; }
+.finds [open] summary::after { content: '–'; }
+.finds summary b { flex: 1; }
+.finds .job { font: 600 0.95rem/1.3 var(--display); }
+.finds details p { margin: 0 0 0.35rem; }
+.finds details p:last-child { margin-bottom: 0.7rem; }
+.work { margin-top: 1rem; padding: 0.75rem 0.9rem; border-radius: 10px; background: #eceffa; font-size: 0.97rem; line-height: 1.45; }
+.work .job { font: 700 0.95rem/1.3 var(--display); }
+.slip .work p + p { margin-top: 0.25rem; }
+
 #shell {
   display: flex;
   align-items: center;
@@ -206,6 +222,12 @@ body:has(.scenes) .site-header {
 #reply { display: block; min-height: 4.4em; margin-top: 0.6rem; font: 500 0.92rem/1.45 var(--mono); white-space: pre-wrap; }
 html:not(.js) :is(#shell, .chips, #reply) { display: none; }
 
+/* Short screens: the slip has to fit under the header. */
+@media (max-height: 44rem) {
+  .slip .legend { display: none; }
+  #reply { min-height: 0; }
+}
+
 /* Tall screens: the scene sits above, the slip below. */
 @media (max-aspect-ratio: 21/20) {
   .js .world:not(.flat) .intro { top: 4.5rem; width: auto; }
@@ -225,6 +247,10 @@ html:not(.js) :is(#shell, .chips, #reply) { display: none; }
   .json li { display: block; padding: 0.2rem 0; }
   .json li + li { border: 0; }
   .json li span { display: block; text-align: left; }
+  .slip :is(.legend, .extra) { display: none; }
+  #reply { min-height: 0; margin-top: 0.4rem; }
+  .finds :is(summary, details p), .work { font-size: 0.95rem; line-height: 1.4; }
+  .work { margin-top: 0.7rem; padding: 0.6rem 0.75rem; }
   .labels span { font-size: 0.82rem; padding: 1px 9px; }
 }
 

@@ -1,0 +1,21 @@
+---
+// Where Marcelo did the same thing at work: one point of a role, or its summary.
+import { paths, type Lang } from '../lib/i18n';
+import type { Role } from '../lib/resume';
+import { scenes } from '../lib/scenes';
+
+interface Props {
+  lang: Lang;
+  role: Role;
+  point?: string;
+}
+
+const { lang, role, point } = Astro.props;
+const text = point ? role.points?.find((p) => p.id === point) : role.summary;
+if (!text) throw new Error(`No point "${point}" in ${role.id}`);
+---
+
+<div class="work">
+  <p class="job">{scenes[lang].atWork}: <a href={`${paths.resume[lang]}#${role.id}`}>{role.company}</a></p>
+  <p>{text[lang]}</p>
+</div>

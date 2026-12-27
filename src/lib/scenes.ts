@@ -1,7 +1,35 @@
 // Every word of the three home page scenes. The 3D code holds none of it, apart from code samples.
 import type { Lang } from './i18n';
+import { roles, type Role } from './resume';
+
+/** The roles found in each layer of the dig, newest layer first. Their text comes from the resume. */
+const LAYERS = {
+  slab: ['viooh', 'lseg'],
+  containers: ['penguin', 'dbc'],
+  fossil: ['e-core', 'zap-saude', 'meritest'],
+  bedrock: ['azanonatec'],
+};
+export type Layer = keyof typeof LAYERS;
+
+export function findRole(id: string): Role {
+  const role = roles.find((r) => r.id === id);
+  if (!role) throw new Error(`No role "${id}" in resume.ts`);
+  return role;
+}
+export const layers = Object.fromEntries(
+  Object.entries(LAYERS).map(([layer, ids]) => [layer, ids.map(findRole)]),
+) as Record<Layer, Role[]>;
+
+/** "2019 – 2023", or "2023 – now" for the current job. */
+export function years(list: Role[], now: string): string {
+  const end = list.some((r) => !r.end) ? now : list.map((r) => r.end!).sort().at(-1)!.slice(0, 4);
+  return `${list.map((r) => r.start).sort()[0].slice(0, 4)} – ${end}`;
+}
 
 const en = {
+  now: 'now',
+  atWork: 'At work',
+  onResume: 'See it on the resume',
   machine: {
     title: 'I take software from keypress to production',
     lead: "I'm Marcelo, a software engineer who ships with AI. Follow one change across the board: typed, drafted by a model, checked by the tests, shipped.",
@@ -9,7 +37,7 @@ const en = {
     resume: 'Open the resume',
     jump: 'Or go straight to',
     jumpKitchen: 'the kitchen',
-    jumpDig: 'the dig',
+    jumpDig: 'my career',
     or: 'or',
     hint: 'These keys work. Press some.',
     draft: {
@@ -72,34 +100,32 @@ const en = {
     },
   },
   dig: {
-    title: 'Dig through the commits',
-    lead: 'New software always sits on old software. Everything down here is older than what is above it, the way {git log} prints it.',
+    title: 'Dig through my career',
+    lead: 'Every layer is a stretch of my work, newest on top, the way {git log} prints it. The bedrock is from 2006.',
     start: 'Start digging',
     slab: {
-      title: 'Top layer: working code',
-      text: 'The slab is real. It is the core of the function that twirls the spaghetti in the kitchen, slightly shortened.',
+      title: 'Top layer: fast systems, and AI',
+      text: 'The code on the slab is real too. It twirls the spaghetti in the kitchen.',
       hint: 'Rub the slab to brush off the rest of the dust.',
     },
     containers: {
-      title: 'The 2018 layer: containers',
-      before: 'This find is real too. In 2018 I wrote down ',
+      title: 'Container layer: microservices',
+      before: 'In 2018 I also wrote down ',
       link: 'the Docker commands I kept looking up',
-      after: ', in Portuguese, and they are still here.',
-      joke: 'As in any dig, node_modules is the heaviest thing around.',
+      after: ', in Portuguese.',
     },
     fossil: {
-      title: 'A complete git history',
+      title: 'Fossil layer: many branches',
       items: [
         ['head', 'HEAD', 'the latest commit'],
         ['branch', 'branch', 'an idea that worked'],
         ['merge', 'merge', 'where it came home'],
         ['dead', 'unmerged', "an idea that didn't"],
       ],
-      text: 'Not every branch gets merged. The dead ones still show what was tried.',
     },
     bedrock: {
       title: 'Bedrock: hello, world',
-      text: 'Every developer starts somewhere down here. The old terminal still works, so ask it something:',
+      text: 'The old terminal still works. Ask it something:',
       label: 'Command',
       run: 'Run',
       back: 'Back to the top',
@@ -134,14 +160,17 @@ const en = {
 };
 
 const pt: typeof en = {
+  now: 'hoje',
+  atWork: 'No trabalho',
+  onResume: 'Ver no currículo',
   machine: {
     title: 'Eu levo software da tecla à produção',
     lead: 'Sou o Marcelo, engenheiro de software que entrega com IA. Siga uma mudança pela placa: digitada, rascunhada por um modelo, conferida pelos testes e entregue.',
     start: 'Seguir a mudança',
     resume: 'Abrir o currículo',
-    jump: 'Ou vá direto para',
+    jump: 'Ou veja',
     jumpKitchen: 'a cozinha',
-    jumpDig: 'a escavação',
+    jumpDig: 'a minha carreira',
     or: 'ou',
     hint: 'Estas teclas funcionam. Aperte algumas.',
     draft: {
@@ -204,34 +233,32 @@ const pt: typeof en = {
     },
   },
   dig: {
-    title: 'Escave os commits',
-    lead: 'Software novo sempre fica em cima de software antigo. Tudo aqui embaixo é mais velho do que o que está acima, do jeito que o {git log} mostra.',
+    title: 'Escave a minha carreira',
+    lead: 'Cada camada é uma parte do meu trabalho, com a mais nova em cima, do jeito que o {git log} mostra. A rocha firme é de 2006.',
     start: 'Começar a escavar',
     slab: {
-      title: 'Camada de cima: código que roda',
-      text: 'A placa de pedra é de verdade. É o miolo da função que enrola o espaguete da cozinha, um pouco encurtado.',
+      title: 'Camada de cima: sistemas rápidos e IA',
+      text: 'O código na pedra também é de verdade. É ele que enrola o espaguete da cozinha.',
       hint: 'Esfregue a pedra para tirar o resto da poeira.',
     },
     containers: {
-      title: 'Camada de 2018: containers',
-      before: 'Este achado também é de verdade. Em 2018, anotei ',
+      title: 'Camada dos containers: microsserviços',
+      before: 'Em 2018, também anotei ',
       link: 'os comandos do Docker que eu vivia procurando',
-      after: ', e eles continuam aqui.',
-      joke: 'Como em toda escavação, node_modules é a coisa mais pesada do lugar.',
+      after: '.',
     },
     fossil: {
-      title: 'Um histórico de git completo',
+      title: 'Camada do fóssil: vários branches',
       items: [
         ['head', 'HEAD', 'o commit mais recente'],
         ['branch', 'branch', 'uma ideia que deu certo'],
         ['merge', 'merge', 'onde ela voltou para casa'],
         ['dead', 'sem merge', 'uma ideia que não deu'],
       ],
-      text: 'Nem todo branch recebe merge. Os que morreram ainda mostram o que foi tentado.',
     },
     bedrock: {
       title: 'Rocha firme: hello, world',
-      text: 'Todo desenvolvedor começa em algum lugar aqui embaixo. O terminal antigo ainda funciona, então pergunte algo a ele:',
+      text: 'O terminal antigo ainda funciona. Pergunte algo a ele:',
       label: 'Comando',
       run: 'Rodar',
       back: 'Voltar ao topo',

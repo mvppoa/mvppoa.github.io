@@ -15,7 +15,8 @@ export interface Role {
   start: string;
   end?: string;
   summary: Text;
-  points?: Text[];
+  /** The id lets the home page scenes quote a single point. */
+  points?: (Text & { id?: string })[];
   skills: SkillId[];
 }
 
@@ -73,10 +74,12 @@ export const roles: Role[] = [
         pt: 'Reformulei muitos dos serviços de backend da plataforma para lidar com o aumento do tráfego de forma confiável.',
       },
       {
+        id: 'agents',
         en: 'Help lead AI adoption in engineering. Built and released an internal tool, independent of any one LLM, that uses agents to map code across repositories, so engineers find answers quickly.',
         pt: 'Ajudo a liderar a adoção de IA na engenharia. Criei e lancei uma ferramenta interna, independente de um LLM específico, que usa agentes para mapear o código de vários repositórios e dar respostas rápidas aos engenheiros.',
       },
       {
+        id: 'test-environments',
         en: 'Built on-demand test environments: each feature can get its own services, messaging and temporary database.',
         pt: 'Criei ambientes de teste sob demanda: cada funcionalidade pode ter seus próprios serviços, mensageria e banco de dados temporário.',
       },

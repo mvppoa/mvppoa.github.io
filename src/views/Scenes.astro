@@ -3,14 +3,19 @@
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/scenes.css';
 import { links, paths, type Lang } from '../lib/i18n';
-import { scenes } from '../lib/scenes';
+import { findRole, layers, scenes, years, type Layer } from '../lib/scenes';
+import LayerRoles from '../components/LayerRoles.astro';
+import WorkNote from '../components/WorkNote.astro';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const { machine, kitchen, dig, script } = scenes[lang];
+const { machine, kitchen, dig, now, script } = scenes[lang];
+const viooh = findRole('viooh'), lseg = findRole('lseg');
+const span = (layer: Layer) => years(layers[layer], now);
+const words = { ...script, dig: { years: (['slab', 'containers', 'fossil', 'bedrock'] as const).map(span) } };
 const [beforeCode, code, afterCode] = dig.lead.split(/[{}]/);
 const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.html';
 ---
@@ -19,7 +24,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
   // Without JavaScript the sections stay short and the scenes are plain colour.
   document.documentElement.classList.add('js');
 </script>
-<div class="scenes" id="scenes" data-words={JSON.stringify(script)}>
+<div class="scenes" id="scenes" data-words={JSON.stringify(words)}>
   <div class="world" data-scene="machine">
     <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
     <section id="machine">
@@ -31,7 +36,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
           <a class="pill" href={paths.resume[lang]}>{machine.resume}</a>
         </p>
         <p class="jump">
-          {machine.jump} <a href="#kitchen">{machine.jumpKitchen}</a> {machine.or} <a href="#dig">{machine.jumpDig}</a>.
+          {machine.jump} <a href="#dig">{machine.jumpDig}</a> {machine.or} <a href="#kitchen">{machine.jumpKitchen}</a>.
         </p>
         <p class="hint" data-hint hidden>{machine.hint}</p>
       </div>
@@ -41,6 +46,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         <article class="slip">
           <h2>{machine.draft.title}</h2>
           {machine.draft.text.map((text) => <p>{text}</p>)}
+          <WorkNote lang={lang} role={viooh} point="agents" />
         </article>
       </div>
     </section>
@@ -53,6 +59,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
             <button class="cta" type="button" id="break" data-break={machine.tests.break} data-fix={machine.tests.fix}>{machine.tests.break}</button>
             <span id="gate" role="status" data-green={machine.tests.green} data-blocked={machine.tests.blocked}>{machine.tests.green}</span>
           </p>
+          <WorkNote lang={lang} role={viooh} point="test-environments" />
         </article>
       </div>
     </section>
@@ -61,6 +68,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
         <article class="slip">
           <h2>{machine.ship.title}</h2>
           <p>{machine.ship.text}</p>
+          <WorkNote lang={lang} role={lseg} />
           <p class="go"><a class="cta" href="#kitchen">{machine.ship.next}</a> <a href={links.source}>{machine.ship.source}</a></p>
         </article>
       </div>
@@ -131,7 +139,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
       <div class="pin">
         <article class="slip">
           <h3>{dig.slab.title}</h3>
-          <p>{dig.slab.text}</p>
+          <LayerRoles lang={lang} layer="slab" />
+          <p class="extra">{dig.slab.text}</p>
           <p class="aside" data-hint hidden>{dig.slab.hint}</p>
         </article>
       </div>
@@ -140,8 +149,8 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
       <div class="pin">
         <article class="slip">
           <h3>{dig.containers.title}</h3>
+          <LayerRoles lang={lang} layer="containers" />
           <p>{dig.containers.before}<a href={dockerPost} hreflang="pt-BR">{dig.containers.link}</a>{dig.containers.after}</p>
-          <p>{dig.containers.joke}</p>
         </article>
       </div>
     </section>
@@ -149,10 +158,10 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
       <div class="pin">
         <article class="slip">
           <h3>{dig.fossil.title}</h3>
-          <ul class="code">
+          <LayerRoles lang={lang} layer="fossil" />
+          <ul class="code legend">
             {dig.fossil.items.map(([item, name, note]) => <li data-item={item}><b>{name}</b> <span>{note}</span></li>)}
           </ul>
-          <p>{dig.fossil.text}</p>
         </article>
       </div>
     </section>
@@ -160,6 +169,7 @@ const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.htm
       <div class="pin">
         <article class="slip">
           <h3>{dig.bedrock.title}</h3>
+          <LayerRoles lang={lang} layer="bedrock" />
           <p>{dig.bedrock.text}</p>
           <form id="shell">
             <span aria-hidden="true">&gt;</span>

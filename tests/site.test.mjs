@@ -48,6 +48,10 @@ test('the home page has the three scenes, machine first, with their text in the 
     assert.equal(html.match(/<h1/g).length, 1, page);
     assert.ok(html.includes(title), page);
     assert.doesNotMatch(html, /placeholder until|lorem/i, page);
+    const resume = read(page.startsWith('pt') ? 'pt/curriculo/index.html' : 'resume/index.html');
+    const ids = [...resume.matchAll(/<li id="([\w-]+)"/g)].map(([, id]) => id);
+    assert.equal(ids.length, 8, page);
+    for (const id of ids) assert.ok(html.includes(`#${id}"`), `${page} has no ${id}`);
     for (const [, id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`), `${page} #${id}`);
   }
 });
@@ -58,7 +62,7 @@ test('the resume lists every role and offers its PDF', () => {
     ['pt/curriculo/index.html', 'marcelo-fachinelli-curriculo.pdf'],
   ]) {
     const html = read(page);
-    assert.equal(html.match(/<li data-skills=/g).length, 8, page);
+    assert.equal(html.match(/<li id="[\w-]+" data-skills=/g).length, 8, page);
     assert.ok(html.includes(`href="/${pdf}"`), page);
     assert.equal(readFileSync(join(dist, pdf)).subarray(0, 5).toString(), '%PDF-', pdf);
   }
