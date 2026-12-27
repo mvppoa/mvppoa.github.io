@@ -1,0 +1,181 @@
+---
+// Three scenes that move with the scroll. The text is all here, so the page reads well without 3D.
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/scenes.css';
+import { links, paths, type Lang } from '../lib/i18n';
+import { scenes } from '../lib/scenes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { machine, kitchen, dig, script } = scenes[lang];
+const [beforeCode, code, afterCode] = dig.lead.split(/[{}]/);
+const dockerPost = '/docker/comandos/2018/02/06/comandos-uteis-para-o-docker.html';
+---
+
+<script is:inline>
+  // Without JavaScript the sections stay short and the scenes are plain colour.
+  document.documentElement.classList.add('js');
+</script>
+<div class="scenes" id="scenes" data-words={JSON.stringify(script)}>
+  <div class="world" data-scene="machine">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
+    <section id="machine">
+      <div class="intro">
+        <h1>{machine.title}</h1>
+        <p>{machine.lead}</p>
+        <p class="go">
+          <a class="cta" href="#draft">{machine.start}</a>
+          <a class="pill" href={paths.resume[lang]}>{machine.resume}</a>
+        </p>
+        <p class="jump">
+          {machine.jump} <a href="#kitchen">{machine.jumpKitchen}</a> {machine.or} <a href="#dig">{machine.jumpDig}</a>.
+        </p>
+        <p class="hint" data-hint hidden>{machine.hint}</p>
+      </div>
+    </section>
+    <section id="draft">
+      <div class="pin">
+        <article class="slip">
+          <h2>{machine.draft.title}</h2>
+          {machine.draft.text.map((text) => <p>{text}</p>)}
+        </article>
+      </div>
+    </section>
+    <section id="tests">
+      <div class="pin">
+        <article class="slip">
+          <h2>{machine.tests.title}</h2>
+          {machine.tests.text.map((text) => <p>{text}</p>)}
+          <p class="go" id="gate-row" hidden>
+            <button class="cta" type="button" id="break" data-break={machine.tests.break} data-fix={machine.tests.fix}>{machine.tests.break}</button>
+            <span id="gate" role="status" data-green={machine.tests.green} data-blocked={machine.tests.blocked}>{machine.tests.green}</span>
+          </p>
+        </article>
+      </div>
+    </section>
+    <section id="ship">
+      <div class="pin">
+        <article class="slip">
+          <h2>{machine.ship.title}</h2>
+          <p>{machine.ship.text}</p>
+          <p class="go"><a class="cta" href="#kitchen">{machine.ship.next}</a> <a href={links.source}>{machine.ship.source}</a></p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <div class="world" data-scene="kitchen">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
+    <section id="kitchen">
+      <div class="intro">
+        <h2>{kitchen.title}</h2>
+        <p>{kitchen.lead}</p>
+        <p class="go"><a class="cta" href="#ingredients">{kitchen.start}</a></p>
+        <p class="hint" data-hint hidden>{kitchen.hint}</p>
+      </div>
+    </section>
+    <section id="ingredients">
+      <div class="pin">
+        <article class="slip">
+          <h3>{kitchen.prep.title}</h3>
+          <p>{kitchen.prep.text}</p>
+          <ul class="code json">
+            {kitchen.prep.items.map(([item, name, tool]) => <li data-item={item}><b>{name}</b> <span>{tool}</span></li>)}
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section id="burnt">
+      <div class="pin">
+        <article class="slip">
+          <h3>{kitchen.burnt.title}</h3>
+          <pre class="code" set:html={`<i>$ npm test</i>\n<s>✗ ${kitchen.burnt.code[0]}</s>\n  ${kitchen.burnt.code[1]}\n  ${kitchen.burnt.code[2]}`} />
+          <p>{kitchen.burnt.text}</p>
+        </article>
+      </div>
+    </section>
+    <section id="second-try">
+      <div class="pin">
+        <article class="slip">
+          <h3>{kitchen.fix.title}</h3>
+          <pre class="code" set:html={`<s>- cook(idea, { heat: "max" })</s>\n<u>+ cook(idea, { heat: "medium" })</u>\n<u>+ taste(idea) // ${kitchen.fix.comment}</u>`} />
+          <p>{kitchen.fix.text}</p>
+        </article>
+      </div>
+    </section>
+    <section id="plate">
+      <div class="pin">
+        <article class="slip">
+          <h3>{kitchen.plate.title}</h3>
+          <pre class="code" set:html={`<i>$ git push origin table</i>\n<u>✓ ${kitchen.plate.code}</u>`} />
+          <p>{kitchen.plate.text}</p>
+          <p class="go"><a class="cta" href="#dig">{kitchen.plate.next}</a></p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <div class="world" data-scene="dig">
+    <div class="track" aria-hidden="true"><div class="view"><canvas></canvas><div class="labels"></div></div></div>
+    <section id="dig">
+      <div class="intro">
+        <h2>{dig.title}</h2>
+        <p>{beforeCode}<code>{code}</code>{afterCode}</p>
+        <p class="go"><a class="cta" href="#layer-code">{dig.start}</a></p>
+      </div>
+    </section>
+    <section id="layer-code">
+      <div class="pin">
+        <article class="slip">
+          <h3>{dig.slab.title}</h3>
+          <p>{dig.slab.text}</p>
+          <p class="aside" data-hint hidden>{dig.slab.hint}</p>
+        </article>
+      </div>
+    </section>
+    <section id="layer-containers">
+      <div class="pin">
+        <article class="slip">
+          <h3>{dig.containers.title}</h3>
+          <p>{dig.containers.before}<a href={dockerPost} hreflang="pt-BR">{dig.containers.link}</a>{dig.containers.after}</p>
+          <p>{dig.containers.joke}</p>
+        </article>
+      </div>
+    </section>
+    <section id="layer-fossil">
+      <div class="pin">
+        <article class="slip">
+          <h3>{dig.fossil.title}</h3>
+          <ul class="code">
+            {dig.fossil.items.map(([item, name, note]) => <li data-item={item}><b>{name}</b> <span>{note}</span></li>)}
+          </ul>
+          <p>{dig.fossil.text}</p>
+        </article>
+      </div>
+    </section>
+    <section id="bedrock">
+      <div class="pin">
+        <article class="slip">
+          <h3>{dig.bedrock.title}</h3>
+          <p>{dig.bedrock.text}</p>
+          <form id="shell">
+            <span aria-hidden="true">&gt;</span>
+            <input id="cmd" aria-label={dig.bedrock.label} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" maxlength="40" />
+            <button>{dig.bedrock.run}</button>
+          </form>
+          <p class="chips">
+            {['whoami', 'git log', 'git blame'].map((cmd) => <button type="button" data-cmd={cmd}>{cmd}</button>)}
+          </p>
+          <output id="reply" for="cmd"></output>
+          <p><a href="#machine">{dig.bedrock.back}</a></p>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  import '../scenes/home.js';
+</script>

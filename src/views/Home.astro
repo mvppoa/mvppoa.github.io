@@ -3,6 +3,7 @@ import PostCard from '../components/PostCard.astro';
 import Base from '../layouts/Base.astro';
 import { otherLang, paths, strings, type Lang } from '../lib/i18n';
 import { getPosts } from '../lib/posts';
+import Scenes from './Scenes.astro';
 
 interface Props {
   lang: Lang;
@@ -20,14 +21,8 @@ const tickets = [
 ---
 
 <Base lang={lang} path={paths.home[lang]} translation={paths.home[otherLang(lang)]}>
-  {/* The 3D kitchen takes the place of this wall when it is ready. */}
+  <Scenes lang={lang} />
   <div class="kitchen">
-    <section class="wall">
-      <div class="wrap">
-        <h1>{t.home.title}</h1>
-        <p>{t.home.lead}</p>
-      </div>
-    </section>
     <section class="pass" aria-label={t.home.rail}>
       <div class="wrap">
         {

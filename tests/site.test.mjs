@@ -40,6 +40,18 @@ test('each section exists in both languages and links to its translation', () =>
   }
 });
 
+test('the home page has the three scenes, machine first, with their text in the HTML', () => {
+  for (const [page, title] of [['index.html', 'keypress to production'], ['pt/index.html', 'da tecla à produção']]) {
+    const html = read(page);
+    const order = [...html.matchAll(/data-scene="(\w+)"/g)].map(([, name]) => name);
+    assert.deepEqual(order, ['machine', 'kitchen', 'dig'], page);
+    assert.equal(html.match(/<h1/g).length, 1, page);
+    assert.ok(html.includes(title), page);
+    assert.doesNotMatch(html, /placeholder until|lorem/i, page);
+    for (const [, id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`), `${page} #${id}`);
+  }
+});
+
 test('every internal link and asset resolves', () => {
   for (const page of pages) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {

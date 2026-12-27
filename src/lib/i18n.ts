@@ -17,6 +17,7 @@ export type Section = 'blog' | 'projects' | 'resume';
 
 export const links = {
   github: 'https://github.com/mvppoa',
+  source: 'https://github.com/mvppoa/mvppoa.github.io',
   linkedin: 'https://www.linkedin.com/in/marcelo-fachinelli-51b89121/',
 };
 
@@ -37,17 +38,15 @@ const en = {
   nav: { blog: 'Blog', projects: 'Projects', resume: 'Resume' },
   footer: { feed: 'RSS feed', about: 'About (in Portuguese)' },
   home: {
-    title: 'I cook software.',
-    lead: "I'm Marcelo, a software engineer who ships with AI. I love putting something good in front of people and watching their faces.",
-    rail: 'What is on the menu',
-    blogEmpty: 'The first post is in the oven',
+    rail: 'More on this site',
+    blogEmpty: 'The first post is coming soon',
     blogNote: 'A new post every week',
-    projectsTitle: 'The first one is in the oven',
+    projectsTitle: 'The first one is on its way',
     projectsNote: 'Things I build, and what each one teaches me',
-    resumeTitle: 'Still being plated',
+    resumeTitle: 'Full resume coming soon',
     resumeNote: 'My work history is on LinkedIn for now',
     open: { blog: 'Read the blog', projects: 'See the projects', resume: 'Open the resume' },
-    latest: 'Fresh from the blog',
+    latest: 'Latest from the blog',
     all: 'All posts',
   },
   blog: {
@@ -64,14 +63,14 @@ const en = {
   projects: {
     title: 'Projects',
     lead: 'Things I build, and what each one teaches me.',
-    soon: 'The first project is in the oven.',
+    soon: 'The first project is on its way.',
   },
   resume: {
     title: 'Resume',
     lead: 'Marcelo Fachinelli, software engineer who ships with AI.',
-    soon: 'The full resume is still being plated. Until it is served here, my work history is on LinkedIn and my code is on GitHub.',
+    soon: 'The full resume is coming soon. Until then, my work history is on LinkedIn and my code is on GitHub.',
   },
-  notFound: { title: 'This dish is off the menu', lead: 'There is no page at this address.', home: 'Back to the start' },
+  notFound: { title: 'Page not found', lead: 'There is no page at this address.', home: 'Back to the start' },
 };
 
 const pt: typeof en = {
@@ -83,17 +82,15 @@ const pt: typeof en = {
   nav: { blog: 'Blog', projects: 'Projetos', resume: 'Currículo' },
   footer: { feed: 'Feed RSS', about: 'Sobre' },
   home: {
-    title: 'Eu cozinho software.',
-    lead: 'Sou o Marcelo, engenheiro de software que entrega com IA. Adoro colocar algo bom na frente das pessoas e ver a cara que elas fazem.',
-    rail: 'O que tem no cardápio',
-    blogEmpty: 'O primeiro post está no forno',
+    rail: 'Mais neste site',
+    blogEmpty: 'O primeiro post chega em breve',
     blogNote: 'Post novo toda semana',
-    projectsTitle: 'O primeiro está no forno',
+    projectsTitle: 'O primeiro está a caminho',
     projectsNote: 'O que eu construo e o que cada projeto me ensina',
-    resumeTitle: 'Sendo empratado',
+    resumeTitle: 'Currículo completo em breve',
     resumeNote: 'Por enquanto, meu histórico está no LinkedIn',
     open: { blog: 'Ler o blog', projects: 'Ver os projetos', resume: 'Abrir o currículo' },
-    latest: 'Saindo do forno',
+    latest: 'Últimos posts',
     all: 'Todos os posts',
   },
   blog: {
@@ -110,14 +107,14 @@ const pt: typeof en = {
   projects: {
     title: 'Projetos',
     lead: 'O que eu construo e o que cada projeto me ensina.',
-    soon: 'O primeiro projeto está no forno.',
+    soon: 'O primeiro projeto está a caminho.',
   },
   resume: {
     title: 'Currículo',
     lead: 'Marcelo Fachinelli, engenheiro de software que entrega com IA.',
-    soon: 'O currículo completo ainda está sendo empratado. Enquanto ele não chega aqui, meu histórico profissional está no LinkedIn e meu código, no GitHub.',
+    soon: 'O currículo completo chega em breve. Até lá, meu histórico profissional está no LinkedIn e meu código, no GitHub.',
   },
-  notFound: { title: 'Este prato saiu do cardápio', lead: 'Não existe página neste endereço.', home: 'Voltar ao início' },
+  notFound: { title: 'Página não encontrada', lead: 'Não existe página neste endereço.', home: 'Voltar ao início' },
 };
 
 export const strings: Record<Lang, typeof en> = { en, pt };
