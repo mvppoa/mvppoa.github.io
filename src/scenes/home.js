@@ -141,7 +141,7 @@ function drop(e) {
   drag = null;
   root.style.cursor = '';
   justDragged = moved;
-  if (!moved || calm.matches || !e || e.timeStamp - lastT > 80) return;
+  if (!moved || calm.matches || !e || e.timeStamp - lastT > 120) return;
   const slide = (t) => { const dt = Math.min(40, t - then); then = t; scrollBy({ top: speed * dt, behavior: 'instant' }); speed *= Math.exp(-dt / 260); if (Math.abs(speed) > 0.04) glide = requestAnimationFrame(slide); };
   glide = requestAnimationFrame(slide);
 }
