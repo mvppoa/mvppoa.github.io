@@ -24,6 +24,29 @@ body:has(.scenes) .site-header {
 .world[data-scene='kitchen'] { --wall: #1f3fa6; }
 .world[data-scene='dig'] { --wall: #8f4a26; }
 
+/* The handle to drag through all scenes. Touch screens scroll by themselves. */
+.rail {
+  position: fixed;
+  z-index: 2;
+  right: 0.75rem;
+  top: 50%;
+  width: 1.75rem;
+  height: min(60vh, 26rem);
+  margin: 0;
+  translate: 0 -50%;
+  writing-mode: vertical-lr;
+  appearance: none;
+  background: linear-gradient(rgb(20 33 90 / 0.75) 0 0) center / 6px 100% no-repeat;
+  cursor: grab;
+}
+.rail:active { cursor: grabbing; }
+.rail::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 2.75rem; border: 3px solid var(--navy); border-radius: 99px; background: repeating-linear-gradient(var(--navy) 0 2px, transparent 2px 6px) center / 40% 14px no-repeat var(--yolk); }
+.rail::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 2.75rem; border: 3px solid var(--navy); border-radius: 99px; background: repeating-linear-gradient(var(--navy) 0 2px, transparent 2px 6px) center / 40% 14px no-repeat var(--yolk); }
+.rail[hidden] { display: none; }
+@media not all and (hover: hover) and (pointer: fine) {
+  .rail { display: none; }
+}
+
 /* The canvas stays put while the sections of its scene scroll past. */
 .track {
   display: none;
@@ -264,6 +287,7 @@ html:not(.js) :is(#shell, .chips, #reply) { display: none; }
 }
 
 @media print {
+  .rail { display: none; }
   .track { display: none !important; }
   .js .world section { min-height: 0 !important; }
 }

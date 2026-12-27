@@ -1,7 +1,7 @@
 // What every scene needs: renderer, light, shadows, and a camera that moves between shots.
 // A shot is { from, to, wide, tall, fit }: wide pushes the subject right on wide screens
 // to leave room for text, tall pushes it up on phones, fit is how much room it needs
-// (fitTall when a phone needs more).
+// (fitTall when a phone needs more). arc is a detour on the way there, to clear tall things.
 import * as THREE from 'three';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -48,6 +48,7 @@ export function createStage({ canvas, lite, shots, room = '#8a8fa0', bounce = '#
       const tall = aspect < 1.05, need = (q) => (tall && q.fitTall) || q.fit, space = tall ? Math.min(aspect * 1.55, 0.82) : aspect * 0.78;
       const far = Math.max(tall ? 0.86 : 0.82, mix(need(a), need(b), k) / Math.min(1.5, space));
       eye.sub(aim).multiplyScalar(far).add(aim);
+      if (b.arc) eye.addScaledVector(b.arc, Math.sin(k * Math.PI));
       eye.x += sway.x * 0.5; eye.y -= sway.y * 0.3;
       camera.position.copy(eye); camera.lookAt(aim);
       camera.setViewOffset(W, H, tall ? 0 : -W * mix(a.wide, b.wide, k), tall ? H * mix(a.tall, b.tall, k) : 0, W, H);

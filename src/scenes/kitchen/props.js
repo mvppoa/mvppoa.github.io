@@ -53,8 +53,10 @@ export function azulejo(g, w) {
   }
   g.fillStyle = '#e9b93c'; g.beginPath(); g.arc(0, 0, w * 0.055, 0, 7); g.fill();
 }
-export function room(lite) {
-  const G = new THREE.Group(), T = 0.62, x0 = -19.8, cols = 70, rows = 12, z = -2.95;
+/** One level of the kitchen: a tiled wall, a worktop and a rail. Only the lowest one has cupboards. */
+export const LEVEL_HEIGHT = 0.62 * 12;
+export function room(lite, lowest) {
+  const G = new THREE.Group(), T = 0.62, x0 = -13.95, cols = 46, rows = 12, z = -2.95;
   const geo = new RoundedBoxGeometry(T - 0.03, T - 0.03, 0.12, lite ? 1 : 2, 0.035);
   const plain = new THREE.InstancedMesh(geo, glazed('#ffffff', { roughness: 0.22 }), cols * rows);
   const fancy = new THREE.InstancedMesh(geo, glazed('#ffffff', { map: canvas(256, 256, azulejo) }), cols);
@@ -73,7 +75,7 @@ export function room(lite) {
   plain.count = p;
   plain.receiveShadow = fancy.receiveShadow = true;
   G.add(plain, fancy);
-  mesh(new THREE.PlaneGeometry(50, 9), std('#d5d9ea', 0.9), 2, 4, z - 0.03, G);
+  mesh(new THREE.PlaneGeometry(50, LEVEL_HEIGHT), std('#d5d9ea', 0.9), 0, LEVEL_HEIGHT / 2, z - 0.03, G);
 
   const stone = canvas(1024, 1024, (g, w) => {
     g.fillStyle = '#f1efe9'; g.fillRect(0, 0, w, w);
@@ -85,15 +87,16 @@ export function room(lite) {
       g.fill();
     }
   }, [11, 1.6]);
-  const top = mesh(new THREE.BoxGeometry(50, 0.3, 6), glazed('#ffffff', { map: stone, roughness: 0.4, clearcoat: 0.5 }), 2, -0.15, 0, G);
+  const top = mesh(new THREE.BoxGeometry(50, 0.3, 5.4), glazed('#ffffff', { map: stone, roughness: 0.4, clearcoat: 0.5 }), 0, -0.15, -0.3, G);
   top.castShadow = false;
-  mesh(new THREE.BoxGeometry(50, 6, 5.7), std('#16307f', 0.6), 2, -3.3, 0, G);
+  const front = mesh(new THREE.BoxGeometry(50, lowest ? 6 : 0.4, 5.1), std('#16307f', 0.6), 0, lowest ? -3.3 : -0.5, -0.3, G);
+  front.castShadow = false;
 
   // rail with the pans that are not in use
   const rail = mesh(new THREE.CylinderGeometry(0.045, 0.045, 42, 12), mats.brass, 2, 4.05, z + 0.38, G);
   rail.rotation.z = Math.PI / 2;
-  for (const [x, s] of [[-9.4, 0.62], [-8, 0.48], [7.1, 0.58], [9.2, 0.8], [11.4, 0.6], [13, 0.5]]) {
-    const q = pan(x === 7.1 || x === -8 ? mats.steel : mats.copper);
+  for (const [x, s] of [[-6.4, 0.62], [-5, 0.48], [4.6, 0.58], [6.2, 0.8], [8, 0.6]]) {
+    const q = pan(x === 4.6 || x === -5 ? mats.steel : mats.copper);
     q.scale.setScalar(s);
     hang(q, x, 4.05 - 3.2 * s, z + 0.4);
     G.add(q);
@@ -295,18 +298,19 @@ export function fork() {
   for (const x of [-0.15, -0.05, 0.05, 0.15]) tube([[x * 0.4, 0.08, -0.45], [x, 0.05, -0.65], [x, 0.05, -0.9], [x, 0.12, -1.3]], 0.026);
   return G;
 }
-export function shelfGoods() {
+export function shelfGoods(basil) {
   const G = new THREE.Group();
   const oil = new THREE.LatheGeometry(V2([[0, 0], [0.36, 0], [0.4, 0.06], [0.4, 1.15], [0.34, 1.35], [0.13, 1.6], [0.12, 2.05], [0.16, 2.08], [0.16, 2.16], [0, 2.16]]), 40);
   mesh(oil, glazed('#8d9a1c', { transparent: true, opacity: 0.82, roughness: 0.1 }), -4.1, 0, -2.2, G);
   mesh(new THREE.CylinderGeometry(0.405, 0.405, 0.55, 40, 1, true), std('#fbf8f1', 0.8), -4.1, 0.65, -2.2, G);
   mesh(new THREE.LatheGeometry(V2([[0, 0], [0.32, 0], [0.34, 0.1], [0.22, 0.5], [0.2, 0.9], [0.3, 1.15], [0.3, 1.25], [0.2, 1.35], [0.27, 1.6], [0.12, 1.82], [0, 1.85]]), 32), std('#7a3b1d', 0.4), -5, 0, -2.3, G);
+  if (!basil) return G;
   // basil in a pot
-  mesh(new THREE.LatheGeometry(V2([[0, 0], [0.42, 0], [0.56, 0.75], [0.6, 0.75], [0.6, 0.9], [0.52, 0.9], [0.5, 0.78], [0, 0.78]]), 32), std('#d8562c', 0.8), 7.7, 0, -1.9, G);
+  mesh(new THREE.LatheGeometry(V2([[0, 0], [0.42, 0], [0.56, 0.75], [0.6, 0.75], [0.6, 0.9], [0.52, 0.9], [0.5, 0.78], [0, 0.78]]), 32), std('#d8562c', 0.8), 3.7, 0, -1.9, G);
   const green = leafMat();
   for (let i = 0; i < 46; i++) {
     const l = leaf(green), a = i * 2.4, r = 0.1 + 0.55 * Math.sqrt(i / 46);
-    l.position.set(7.7 + Math.cos(a) * r, 1.75 - r * 0.9 + rnd(-0.12, 0.12), -1.9 + Math.sin(a) * r);
+    l.position.set(3.7 + Math.cos(a) * r, 1.75 - r * 0.9 + rnd(-0.12, 0.12), -1.9 + Math.sin(a) * r);
     l.rotation.set(rnd(0.1, 0.5), -a + Math.PI / 2, 0, 'YXZ'); l.scale.setScalar(rnd(0.7, 1.05));
     G.add(l);
   }

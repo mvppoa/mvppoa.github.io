@@ -150,100 +150,100 @@ a {
   }
 }
 
-/* Home: under the scenes (scenes.css), the rail where order tickets hang on a tiled wall */
+/* Home: under the scenes (scenes.css), three modules on a circuit board */
 
-.kitchen {
-  background-color: var(--cobalt);
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.13) 2px, transparent 2px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.13) 2px, transparent 2px);
-  background-size: 5.5rem 5.5rem;
-  background-position: center top;
-  padding-block: 4rem;
+.board {
+  --copper: #e8b04a;
+  --lead: 4.5rem;
+  background: #0d1433;
+  padding-bottom: 4.5rem;
 }
 
-.pass {
-  position: relative;
-  padding-top: 0.75rem;
-}
-
-.pass::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1.5rem;
-  background: linear-gradient(#f7f9f9, #b4bfc2 45%, #8d9a9e);
-  box-shadow: 0 3px 8px rgb(20 24 31 / 0.35);
-  z-index: 1;
-}
-
-.pass .wrap {
+.board .wrap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1.5rem;
+  gap: 0 1.5rem;
 }
 
-.ticket {
-  --teeth: 0.6rem;
+.module {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 2rem 1.5rem 2.25rem;
-  background: #fffdf4;
-  color: var(--ink);
+  margin-top: var(--lead);
+  padding: 1.4rem 1.5rem 1.75rem;
+  border: 1px solid #3a4a94;
+  border-radius: 10px;
+  background: #18225a;
+  color: #dfe5ff;
   text-decoration: none;
   line-height: 1.4;
-  transform-origin: 50% 0;
-  rotate: var(--hang);
-  transition: rotate 0.25s ease-out;
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--teeth) + 1px) no-repeat,
-    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) bottom /
-      calc(var(--teeth) * 2) var(--teeth) repeat-x;
 }
 
-.ticket:nth-child(1) {
-  --hang: -1.2deg;
-}
-.ticket:nth-child(2) {
-  --hang: 0.8deg;
-}
-.ticket:nth-child(3) {
-  --hang: -0.5deg;
-}
-
-.ticket:hover,
-.ticket:focus-visible {
-  rotate: 0deg;
+/* Traces run down the board and into each module. */
+.module::before {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  bottom: 100%;
+  width: 4.25rem;
+  height: var(--lead);
+  background: repeating-linear-gradient(90deg, var(--copper) 0 3px, transparent 3px 13px);
+  opacity: 0.55;
 }
 
-.ticket:focus-visible {
-  outline-offset: -6px;
-  box-shadow: none;
-  outline-color: var(--cobalt);
+/* Edge contacts */
+.module::after {
+  content: '';
+  position: absolute;
+  inset: 100% 1.5rem auto;
+  height: 0.7rem;
+  background: repeating-linear-gradient(90deg, var(--copper) 0 9px, transparent 9px 15px);
 }
 
-.ticket-head {
-  font-family: var(--display);
-  font-weight: 700;
-  color: var(--cobalt);
-  border-bottom: 2px dashed var(--line);
-  padding-bottom: 0.6rem;
+.module-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 1rem/1.4 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  color: #aebcff;
 }
 
-.ticket strong {
+.module-name::after {
+  content: '';
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #2f7d4f;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.module strong {
   font: 700 1.5rem/1.15 var(--display);
   letter-spacing: -0.02em;
+  color: #fff;
 }
 
-.ticket-open {
+.module-open {
   margin-top: auto;
   padding-top: 0.75rem;
-  font-family: var(--display);
-  font-size: 1rem;
-  font-weight: 600;
+  font: 600 1rem/1.4 var(--display);
+  color: var(--yolk);
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.module:is(:hover, :focus-visible) {
+  background: #202d73;
+}
+
+.module:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+.module:is(:hover, :focus-visible) .module-name::after {
+  background: #3dff8b;
+  box-shadow: 0 0 12px #3dff8b;
 }
 
 /* Lists of posts and projects */
