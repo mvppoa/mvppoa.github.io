@@ -21,9 +21,9 @@ The folder name becomes the address: `/blog/<folder>/` and `/pt/blog/<folder>/`.
 
 ```md
 ---
-title: Software is cooking
+title: The projects I couldn't build by hand
 description: One sentence. It is the subtitle and the text in link previews.
-category: kitchen        # kitchen, ai or devops
+category: ai             # ai or devops
 date: 2027-01-04
 draft: true              # remove this line to publish
 ---
