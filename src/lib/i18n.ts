@@ -43,7 +43,6 @@ const en = {
     rail: 'More on this site',
     blogEmpty: 'The first post is coming soon',
     blogNote: 'A new post every week',
-    projectsTitle: 'The first one is on its way',
     projectsNote: 'Things I build, and what each one teaches me',
     resumeTitle: 'Shipping production software since 2006',
     resumeNote: 'High-traffic backends, low-latency systems and AI agents',
@@ -72,10 +71,9 @@ const en = {
     seo: {
       title: 'Software projects',
       description:
-        'Software projects by Marcelo Fachinelli, a software engineer who ships with AI, and what each one teaches me.',
+        'Software projects by Marcelo Fachinelli, a software engineer who ships with AI, starting with Archeology Mapper, an interactive map of historical lives.',
     },
     lead: 'Things I build, and what each one teaches me.',
-    soon: 'The first project is on its way.',
   },
   resume: {
     title: 'Resume',
@@ -111,7 +109,6 @@ const pt: typeof en = {
     rail: 'Mais neste site',
     blogEmpty: 'O primeiro post chega em breve',
     blogNote: 'Post novo toda semana',
-    projectsTitle: 'O primeiro está a caminho',
     projectsNote: 'O que eu construo e o que cada projeto me ensina',
     resumeTitle: 'Software em produção desde 2006',
     resumeNote: 'Backends de alto tráfego, sistemas de baixa latência e agentes de IA',
@@ -140,10 +137,9 @@ const pt: typeof en = {
     seo: {
       title: 'Projetos de software',
       description:
-        'Projetos de software de Marcelo Fachinelli, engenheiro de software que entrega com IA, e o que cada um me ensina.',
+        'Projetos de software de Marcelo Fachinelli, engenheiro de software que entrega com IA, a começar pelo Archeology Mapper, um mapa interativo de vidas históricas.',
     },
     lead: 'O que eu construo e o que cada projeto me ensina.',
-    soon: 'O primeiro projeto está a caminho.',
   },
   resume: {
     title: 'Currículo',

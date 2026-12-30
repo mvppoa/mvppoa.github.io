@@ -2,6 +2,7 @@
 // The format is described at https://llmstxt.org.
 import { formatDate, htmlLang, links, otherLang, paths, strings, type Lang } from './i18n';
 import { getPosts, getTranslation, langOf, urlOf, type Post } from './posts';
+import { projects } from './projects';
 import { education, formatMonth, languages, profile, roles, skills } from './resume';
 
 const absolute = (path: string) => new URL(path, import.meta.env.SITE).href;
@@ -53,12 +54,17 @@ export async function siteIndex(lang: Lang): Promise<string> {
       [post.data.date && formatDate(post.data.date, lang), post.data.description].filter(Boolean).join('. '),
     ),
   );
+  const projectLinks = projects.map(({ name, url, summary, note }) =>
+    link(name, url, `${summary[lang]} ${note[lang]}`),
+  );
   return [
     '# Marcelo Fachinelli',
     `> ${t.siteDescription}`,
     ...profile.summary.map((text) => text[lang]),
     `## ${t.resume.title}`,
     link(t.resume.title, markdownPath(paths.resume[lang]), w.resumeNote),
+    `## ${t.projects.title}`,
+    projectLinks.join('\n'),
     ...(posts.length ? [`## ${t.blog.title}`, posts.join('\n')] : []),
     `## ${w.contact}`,
     [link('LinkedIn', links.linkedin), link('GitHub', links.github)].join('\n'),

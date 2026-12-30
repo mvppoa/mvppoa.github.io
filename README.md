@@ -38,6 +38,12 @@ The text starts here. The page adds the title, the subtitle and the byline.
 A draft never reaches the public site. `SHOW_DRAFTS=1 npm run build` builds one with drafts,
 for checking only. This repository is public, though, so anyone can read a draft here.
 
+## Add a project
+
+Projects are in `src/lib/projects.ts`, in both languages. The first one is also named on the home page.
+Archeology Mapper is published from its own repository at `/archfind/`, so its page and picture are not in
+this build: `npm run dev` shows a broken picture, and the tests skip addresses under `/archfind/`.
+
 ## Update the resume
 
 The text is in `src/lib/resume.ts`, in both languages. After a change, run `npm run resume-pdf` and

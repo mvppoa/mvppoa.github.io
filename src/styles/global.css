@@ -340,6 +340,20 @@ a {
   margin-top: 0.75rem;
 }
 
+/* A project's picture is a link preview, 1200 by 630, so it keeps that shape. */
+.project .cover {
+  aspect-ratio: 1200 / 630;
+  background: var(--tile);
+}
+
+.project-open {
+  margin-top: 1.25rem;
+  font: 600 1.05rem/1.4 var(--display);
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* Page and post headings */
 
 .page-head {
