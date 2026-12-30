@@ -9,6 +9,9 @@ const read = (file) => readFileSync(join(dist, file), 'utf8');
 const pages = globSync('**/*.html', { cwd: dist });
 // A build with drafts is only for checking the layout.
 const drafts = { skip: process.env.SHOW_DRAFTS === '1' };
+// Published from its own repository at the same address, so it is not in dist/.
+const apps = ['archfind/'];
+const isApp = (path) => apps.some((app) => path.replace(/^\//, '').startsWith(app));
 const dockerPost = 'docker/comandos/2018/02/06/comandos-uteis-para-o-docker.html';
 
 test('the old addresses still work', () => {
@@ -81,9 +84,21 @@ test('the resume lists every role and offers its PDF', () => {
   }
 });
 
+test('Archeology Mapper is on the projects page, the home page and the index for agents', () => {
+  for (const [home, page, index] of [
+    ['index.html', 'projects/index.html', 'llms.txt'],
+    ['pt/index.html', 'pt/projetos/index.html', 'pt/llms.txt'],
+  ]) {
+    assert.ok(read(home).includes('<strong>Archeology Mapper</strong>'), home);
+    assert.match(read(page), /<a href="\/archfind\/">Archeology Mapper<\/a>/, page);
+    assert.ok(read(index).includes('[Archeology Mapper](https://mvppoa.github.io/archfind/)'), index);
+  }
+});
+
 test('every internal link and asset resolves', () => {
   for (const page of pages) {
     for (const [, url] of read(page).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      if (isApp(url)) continue;
       const target = join(dist, decodeURI(url), url.endsWith('/') ? 'index.html' : '');
       assert.ok(existsSync(target), `${page} links to ${url}`);
     }
@@ -151,7 +166,7 @@ test('the index for agents links only to things that exist', () => {
     assert.match(text, /^# Marcelo Fachinelli\n\n> /, file);
     const inside = [...text.matchAll(/\]\(https:\/\/mvppoa\.github\.io\/([^)]*)\)/g)].map(([, target]) => target);
     assert.ok(inside.some((target) => target.endsWith('.md')), file);
-    for (const target of inside) assert.ok(existsSync(join(dist, target)), `${file} links to ${target}`);
+    for (const target of inside) assert.ok(isApp(target) || existsSync(join(dist, target)), `${file} links to ${target}`);
   }
 });
 

@@ -3,6 +3,7 @@ import PostCard from '../components/PostCard.astro';
 import Base from '../layouts/Base.astro';
 import { otherLang, paths, strings, type Lang } from '../lib/i18n';
 import { getPosts } from '../lib/posts';
+import { projects } from '../lib/projects';
 import { website } from '../lib/structured-data';
 import Scenes from './Scenes.astro';
 
@@ -16,7 +17,7 @@ const posts = await getPosts(lang);
 
 const modules = [
   { key: 'blog', title: posts[0]?.data.title ?? t.home.blogEmpty, note: t.home.blogNote },
-  { key: 'projects', title: t.home.projectsTitle, note: t.home.projectsNote },
+  { key: 'projects', title: projects[0].name, note: t.home.projectsNote },
   { key: 'resume', title: t.home.resumeTitle, note: t.home.resumeNote },
 ] as const;
 ---

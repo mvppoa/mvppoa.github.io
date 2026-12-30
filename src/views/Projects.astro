@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { otherLang, paths, strings, type Lang } from '../lib/i18n';
+import { projects } from '../lib/projects';
 
 interface Props {
   lang: Lang;
@@ -23,6 +24,19 @@ const t = strings[lang].projects;
     <p>{t.lead}</p>
   </header>
   <div class="wrap">
-    <p class="notice">{t.soon}</p>
+    {
+      projects.map(({ name, url, image, kind, summary, note, open }) => (
+        <article class="card lead project">
+          <img class="cover" src={image.src} width={image.width} height={image.height} alt={image.alt[lang]} />
+          <div>
+            <p class="kicker">{kind[lang]}</p>
+            <h2><a href={url}>{name}</a></h2>
+            <p>{summary[lang]}</p>
+            <p class="meta">{note[lang]}</p>
+            <p class="project-open" aria-hidden="true">{open[lang]}</p>
+          </div>
+        </article>
+      ))
+    }
   </div>
 </Base>
